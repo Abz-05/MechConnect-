@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MechConnect Pro – Enhanced Mechanic Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#663399;--primary-dark:#4b2374;--accent:#008080;--bg:#f6f5fb;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;
+      --success:#10b981;--warning:#f59e0b;--danger:#ef4444;--surface:#ffffff;--shadow:0 8px 20px rgba(0,0,0,.06);
+      --gradient-primary:linear-gradient(135deg, #663399, #8B5FBF);--gradient-bg:linear-gradient(135deg, #f2e7fa, #e8d5f2);
+      --glass:rgba(255,255,255,0.15);--blur:blur(10px);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,-apple-system,sans-serif}
+    body{background:var(--gradient-bg);color:var(--text);overflow-x:hidden}
+    
+    .container{max-width:1400px;margin:0 auto;min-height:100vh;background:rgba(255,255,255,0.95);backdrop-filter:var(--blur);box-shadow:0 0 50px rgba(102,51,153,.2)}
+
+    /* Enhanced Header */
+    .header{position:sticky;top:0;z-index:100;background:var(--gradient-primary);color:#fff;padding:20px 24px;backdrop-filter:var(--blur)}
+    .header-content{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand h1{font-size:24px;font-weight:800;background:linear-gradient(45deg,#fff,#e8d5f2);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .brand .subtitle{font-size:13px;opacity:0.9;font-weight:400}
+    .header-stats{display:flex;gap:24px;align-items:center}
+    .stat-item{text-align:center}
+    .stat-value{font-size:20px;font-weight:700}
+    .stat-label{font-size:11px;opacity:0.8}
+    .status-indicator{display:flex;align-items:center;gap:8px;background:var(--glass);padding:8px 16px;border-radius:25px;backdrop-filter:var(--blur)}
+    .pulse{width:10px;height:10px;border-radius:50%;background:#10b981;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.1)}}
+
+    /* Enhanced Layout */
+    .main{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px;min-height:calc(100vh - 120px)}
+    @media (max-width: 1200px){.main{grid-template-columns:1fr}}
+    .left-panel{display:flex;flex-direction:column;gap:20px}
+    .right-panel{display:flex;flex-direction:column;gap:20px}
+
+    /* Enhanced Panels */
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;transition:all 0.3s ease}
+    .panel:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.1)}
+    .panel.full-width{grid-column:1/-1}
+    .panel-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(135deg,#fafbff,#f1f5f9);border-bottom:1px solid var(--border)}
+    .panel-title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px;color:var(--text)}
+    .panel-subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+    .panel-body{padding:20px;max-height:600px;overflow-y:auto}
+
+    /* KPI Dashboard */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+    .kpi-card{background:linear-gradient(135deg,var(--surface),#f8fafc);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;position:relative;overflow:hidden}
+    .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gradient-primary)}
+    .kpi-value{font-size:28px;font-weight:800;color:var(--primary);margin:8px 0}
+    .kpi-label{font-size:12px;color:var(--muted);font-weight:600}
+    .kpi-trend{font-size:10px;color:var(--success);margin-top:4px}
+
+    /* Enhanced Order Cards */
+    .order-card{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;background:#fff;position:relative;transition:all 0.3s ease;overflow:hidden}
+    .order-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent);transform:scaleY(0);transition:transform 0.3s ease}
+    .order-card:hover{border-color:var(--accent);box-shadow:0 8px 25px rgba(0,0,0,.1);transform:translateY(-2px)}
+    .order-card:hover::before{transform:scaleY(1)}
+    .order-card.urgent{border-color:var(--danger);background:linear-gradient(135deg,#fef2f2,#fee2e2)}
+    .order-card.urgent::before{background:var(--danger);transform:scaleY(1)}
+    .order-card.active{border-color:var(--warning);background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+    .order-card.active::before{background:var(--warning);transform:scaleY(1)}
+    .order-card.completed{border-color:var(--success);background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+    .order-card.completed::before{background:var(--success);transform:scaleY(1)}
+
+    .order-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+    .customer-info h3{font-size:16px;font-weight:700;margin-bottom:4px}
+    .customer-info .location{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+    .service-badge{background:var(--gradient-primary);color:#fff;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+    .urgency-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:12px;font-size:10px;font-weight:600;margin-top:4px}
+    .urgency-badge.urgent{background:#fef2f2;color:#dc2626}
+    .urgency-badge.normal{background:#f0f9ff;color:#0369a1}
+
+    .order-details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:13px}
+    .detail-item{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f8fafc;border-radius:8px}
+    .detail-icon{font-size:14px}
+
+    .order-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+    /* Enhanced Buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s ease;text-decoration:none;white-space:nowrap}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(0,0,0,.15)}
+    .btn:active{transform:translateY(0)}
+    .btn.primary{background:var(--gradient-primary);border-color:transparent;color:#fff}
+    .btn.success{background:linear-gradient(135deg,var(--success),#059669);border-color:transparent;color:#fff}
+    .btn.warning{background:linear-gradient(135deg,var(--warning),#d97706);border-color:transparent;color:#fff}
+    .btn.danger{background:linear-gradient(135deg,var(--danger),#dc2626);border-color:transparent;color:#fff}
+    .btn.small{padding:6px 12px;font-size:11px}
+    .btn.large{padding:14px 24px;font-size:14px}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+    /* Controls Panel */
+    .controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .control-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#f8fafc;border:1px solid var(--border);border-radius:12px}
+    .control-info h4{font-size:13px;font-weight:600;margin-bottom:2px}
+    .control-info p{font-size:11px;color:var(--muted)}
+
+    /* Toggle Switch */
+    .toggle{position:relative;width:48px;height:26px}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle-track{position:absolute;inset:0;background:#ccc;border-radius:26px;transition:0.3s;cursor:pointer}
+    .toggle-thumb{position:absolute;left:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:0.3s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+    .toggle input:checked + .toggle-track{background:var(--success)}
+    .toggle input:checked ~ .toggle-thumb{left:25px}
+
+    /* Status Indicators */
+    .status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;background:#f1f5f9;color:var(--text)}
+    .status-pill.active{background:linear-gradient(135deg,#fef3c7,#fbbf24);color:#92400e}
+    .status-pill.completed{background:linear-gradient(135deg,#dcfce7,#22c55e);color:#166534}
+
+    /* Import/Export Panel */
+    .import-textarea{width:100%;min-height:140px;resize:vertical;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;background:#fafbff}
+    .import-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+    /* Activity Log */
+    .activity-log{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:200px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--text)}
+    .activity-log:empty::after{content:'No activity yet...';color:var(--muted);font-style:italic}
+
+    /* Toast Notifications */
+    .toast{position:fixed;top:20px;right:20px;background:#111827;color:#fff;padding:16px 20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px;display:flex;align-items:center;gap:10px;opacity:0;transform:translateX(100px);transition:all 0.3s ease;z-index:1000;max-width:350px}
+    .toast.show{opacity:1;transform:translateX(0)}
+    .toast.success{background:linear-gradient(135deg,#065f46,#10b981)}
+    .toast.warning{background:linear-gradient(135deg,#78350f,#f59e0b)}
+    .toast.danger{background:linear-gradient(135deg,#7f1d1d,#ef4444)}
+
+    /* Empty States */
+    .empty-state{text-align:center;padding:40px 20px;border:2px dashed var(--border);border-radius:12px;background:#fafbff;color:var(--muted)}
+    .empty-state .icon{font-size:48px;margin-bottom:12px;opacity:0.5}
+    .empty-state h3{font-size:16px;margin-bottom:8px;color:var(--text)}
+    .empty-state p{font-size:13px}
+
+    /* Loading States */
+    .loading{display:inline-block;width:16px;height:16px;border:2px solid #f3f3f3;border-top:2px solid var(--primary);border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+    /* Mobile Responsive */
+    @media (max-width: 768px){
+      .main{grid-template-columns:1fr;padding:16px}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+      .order-details{grid-template-columns:1fr}
+      .controls-grid{grid-template-columns:1fr}
+      .header-stats{display:none}
+      .order-actions{flex-direction:column}
+    }
+
+    /* Animations */
+    .fade-in{animation:fadeIn 0.5s ease-in}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    .slide-in{animation:slideIn 0.3s ease-out}
+    @keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    /* Scrollbar Styling */
+    .panel-body::-webkit-scrollbar,.activity-log::-webkit-scrollbar{width:6px}
+    .panel-body::-webkit-scrollbar-track,.activity-log::-webkit-scrollbar-track{background:#f1f1f1;border-radius:6px}
+    .panel-body::-webkit-scrollbar-thumb,.activity-log::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px}
+    .panel-body::-webkit-scrollbar-thumb:hover,.activity-log::-webkit-scrollbar-thumb:hover{background:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Enhanced Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="brand">
+          <div>
+            <h1>🔧 MechConnect Pro</h1>
+            <div class="subtitle">Enhanced Mechanic Dashboard • Real-time Order Management</div>
+          </div>
+        </div>
+        <div class="header-stats">
+          <div class="stat-item">
+            <div class="stat-value" id="headerInbox">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="headerActive">0</div>
+            <div class="stat-label">Active</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="headerEarnings">₹0</div>
+            <div class="stat-label">Today</div>
+          </div>
+        </div>
+        <div class="status-indicator">
+          <div class="pulse" id="statusPulse"></div>
+          <span id="statusText">Online • Available</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <!-- KPI Dashboard -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">📊 Performance Dashboard</div>
+              <div class="panel-subtitle">Real-time metrics and analytics</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">New Orders</div>
+                <div class="kpi-value" id="kpiInbox">0</div>
+                <div class="kpi-trend">+0 today</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Active Jobs</div>
+                <div class="kpi-value" id="kpiActive">0</div>
+                <div class="kpi-trend">In progress</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Completed</div>
+                <div class="kpi-value" id="kpiCompleted">0</div>
+                <div class="kpi-trend">This session</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Earnings</div>
+                <div class="kpi-value" id="kpiEarnings">₹0</div>
+                <div class="kpi-trend">Net income</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inbox Orders -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">📥 Incoming Requests</div>
+              <div class="panel-subtitle">New orders awaiting response</div>
+            </div>
+            <div class="order-actions">
+              <button class="btn success small" onclick="acceptNext()">✅ Accept Next</button>
+              <button class="btn small" onclick="generateDemo()">✨ Demo Data</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="inboxContainer"></div>
+            <div id="inboxEmpty" class="empty-state" style="display:none">
+              <div class="icon">📭</div>
+              <h3>All caught up!</h3>
+              <p>No new orders. You're ready for incoming requests.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <!-- Control Center -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">⚙️ Control Center</div>
+              <div class="panel-subtitle">Manage availability and settings</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-info">
+                  <h4>Service Status</h4>
+                  <p>Accept new order requests</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="availabilityToggle" checked onchange="toggleAvailability()">
+                  <span class="toggle-track"></span>
+                  <span class="toggle-thumb"></span>
+                </label>
+              </div>
+              <div class="control-item">
+                <div class="control-info">
+                  <h4>Auto Accept</h4>
+                  <p>Routine services only</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="autoAcceptToggle" onchange="toggleAutoAccept()">
+                  <span class="toggle-track"></span>
+                  <span class="toggle-thumb"></span>
+                </label>
+              </div>
+            </div>
+            <div class="order-actions">
+              <button class="btn warning" onclick="pauseOrders()">⏸️ Pause Orders</button>
+              <button class="btn danger" onclick="emergencyMode()">🚨 Emergency Mode</button>
+              <button class="btn" onclick="syncData()">🔄 Sync Data</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Jobs -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">🛠️ Active Jobs</div>
+              <div class="panel-subtitle">Currently in progress</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="activeContainer"></div>
+            <div id="activeEmpty" class="empty-state" style="display:none">
+              <div class="icon">⚡</div>
+              <h3>Ready for action</h3>
+              <p>No active jobs. Accept orders to get started.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Completed Jobs -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">✅ Recent Completions</div>
+              <div class="panel-subtitle">Successfully finished jobs</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="completedContainer"></div>
+            <div id="completedEmpty" class="empty-state" style="display:none">
+              <div class="icon">🎯</div>
+              <h3>Build your track record</h3>
+              <p>Completed jobs will appear here.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Import/Export Panel -->
+      <section class="panel full-width">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">🔄 Data Management</div>
+            <div class="panel-subtitle">Import orders, sync data, and view activity logs</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div>
+              <h4 style="margin-bottom:8px">Import Orders (JSON)</h4>
+              <textarea id="importData" class="import-textarea" placeholder='[
+  {
+    "id": "REQ001",
+    "customerName": "Priya Sharma",
+    "service": "Puncture Repair",
+    "location": "T Nagar, Chennai",
+    "phone": "+91 90000 12345",
+    "desc": "Rear tire puncture near signal",
+    "price": "₹350",
+    "urgency": "normal",
+    "vehicleType": "Car"
+  }
+]'></textarea>
+              <div class="import-actions">
+                <button class="btn primary" onclick="importOrders()">📥 Import</button>
+                <button class="btn" onclick="clearImport()">🗑️ Clear</button>
+              </div>
+            </div>
+            <div>
+              <h4 style="margin-bottom:8px">Activity Log</h4>
+              <div id="activityLog" class="activity-log"></div>
+              <div class="import-actions">
+                <button class="btn small" onclick="exportData()">📤 Export Data</button>
+                <button class="btn small" onclick="clearLog()">🗑️ Clear Log</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span id="toastIcon">🔔</span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // Enhanced Configuration
+    const CONFIG = {
+      STORAGE_KEYS: {
+        inbox: 'mech_inbox_v2',
+        active: 'mech_active_v2',
+        completed: 'mech_completed_v2',
+        stats: 'mech_stats_v2',
+        settings: 'mech_settings_v2'
+      },
+      AUTO_SAVE_INTERVAL: 30000,
+      SYNC_INTERVAL: 60000,
+      MAX_LOG_ENTRIES: 100
+    };
+
+    const SERVICES = {
+      'Puncture Repair': { price: 350, urgency: 'normal', category: 'Emergency' },
+      'Battery Jump Start': { price: 500, urgency: 'urgent', category: 'Emergency' },
+      'Fuel Delivery': { price: 400, urgency: 'urgent', category: 'Emergency' },
+      'Towing Service': { price: 1500, urgency: 'urgent', category: 'Emergency' },
+      'Engine Diagnosis': { price: 800, urgency: 'normal', category: 'Maintenance' },
+      'Oil Change': { price: 600, urgency: 'normal', category: 'Maintenance' },
+      'Brake Repair': { price: 900, urgency: 'urgent', category: 'Safety' }
+    };
+
+    const JOB_STATUSES = [
+      { key: 'accepted', label: 'Accepted', icon: '✅', color: 'success' },
+      { key: 'on-way', label: 'En Route', icon: '🚗', color: 'warning' },
+      { key: 'arrived', label: 'On Site', icon: '📍', color: 'warning' },
+      { key: 'working', label: 'Working', icon: '🔧', color: 'warning' },
+      { key: 'completed', label: 'Completed', icon: '✅', color: 'success' }
+    ];
+
+    // Enhanced App State
+    const AppState = {
+      inbox: [],
+      activeJobs: [],
+      completedJobs: [],
+      stats: { totalOrders: 0, earnings: 0, todayCompleted: 0 },
+      settings: { 
+        available: true, 
+        autoAccept: false, 
+        pauseOrders: false, 
+        emergencyMode: false,
+        lastSync: null
+      },
+      activityLog: []
+    };
+
+    // Initialize Application
+    document.addEventListener('DOMContentLoaded', function() {
+      loadData();
+      updateUI();
+      startPeriodicTasks();
+      logActivity('🚀 MechConnect Pro initialized successfully');
+      showToast('System Ready', 'Dashboard is online and ready for orders', 'success');
+    });
+
+    function startPeriodicTasks() {
+      setInterval(saveData, CONFIG.AUTO_SAVE_INTERVAL);
+      setInterval(syncWithCustomerApp, CONFIG.SYNC_INTERVAL);
+      setInterval(updateTimeStamps, 60000);
+    }
+
+    // Data Management
+    function loadData() {
+      try {
+        Object.keys(CONFIG.STORAGE_KEYS).forEach(key => {
+          const data = localStorage.getItem(CONFIG.STORAGE_KEYS[key]);
+          if (data) AppState[key] = JSON.parse(data);
+        });
+      } catch (error) {
+        logActivity('⚠️ Error loading saved data, starting fresh');
+        console.error('Load error:', error);
+      }
+    }
+
+    function saveData() {
+      try {
+        Object.keys(CONFIG.STORAGE_KEYS).forEach(key => {
+          localStorage.setItem(CONFIG.STORAGE_KEYS[key], JSON.stringify(AppState[key]));
+        });
+      } catch (error) {
+        logActivity('⚠️ Error saving data to storage');
+        console.error('Save error:', error);
+      }
+    }
+
+    // UI Updates
+    function updateUI() {
+      updateKPIs();
+      renderInbox();
+      renderActive();
+      renderCompleted();
+      updateControls();
+      updateActivityLog();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiInbox').textContent = AppState.inbox.length;
+      document.getElementById('kpiActive').textContent = AppState.activeJobs.length;
+      document.getElementById('kpiCompleted').textContent = AppState.completedJobs.length;
+      document.getElementById('kpiEarnings').textContent = formatCurrency(AppState.stats.earnings);
+      
+      // Header stats
+      document.getElementById('headerInbox').textContent = AppState.inbox.length;
+      document.getElementById('headerActive').textContent = AppState.activeJobs.length;
+      document.getElementById('headerEarnings').textContent = formatCurrency(AppState.stats.earnings);
+    }
+
+    function renderInbox() {
+      const container = document.getElementById('inboxContainer');
+      const empty = document.getElementById('inboxEmpty');
+      
+      if (AppState.inbox.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      container.innerHTML = AppState.inbox.map(order => createOrderCard(order, 'inbox')).join('');
+    }
+
+    function renderActive() {
+      const container = document.getElementById('activeContainer');
+      const empty = document.getElementById('activeEmpty');
+      
+      if (AppState.activeJobs.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      container.innerHTML = AppState.activeJobs.map(job => createOrderCard(job, 'active')).join('');
+    }
+
+    function renderCompleted() {
+      const container = document.getElementById('completedContainer');
+      const empty = document.getElementById('completedEmpty');
+      
+      if (AppState.completedJobs.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      container.innerHTML = AppState.completedJobs.slice(0, 10).map(job => createOrderCard(job, 'completed')).join('');
+    }
+
+    function createOrderCard(order, type) {
+      const isUrgent = order.urgency === 'urgent' || ['Battery Jump Start', 'Fuel Delivery'].includes(order.service);
+      const timeInfo = getTimeInfo(order, type);
+      
+      return `
+        <div class="order-card ${type} ${isUrgent ? 'urgent' : ''} fade-in">
+          <div class="order-header">
+            <div class="customer-info">
+              <h3>${order.customerName}</h3>
+              <div class="location">
+                <span class="detail-icon">📍</span>
+                ${order.location}
+                <span class="urgency-badge ${order.urgency}">
+                  ${order.urgency === 'urgent' ? '🚨' : '⏰'} ${order.urgency}
+                </span>
+              </div>
+            </div>
+            <div class="service-badge">${order.service}</div>
+          </div>
+          
+          <div class="order-details">
+            <div class="detail-item">
+              <span class="detail-icon">📞</span>
+              ${order.phone || 'Not provided'}
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">💰</span>
+              ${order.price}
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">🚗</span>
+              ${order.vehicleType || 'Vehicle'}
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">🕒</span>
+              ${timeInfo}
+            </div>
+          </div>
+          
+          ${order.desc ? `<div style="font-size: 12px; color: var(--muted); margin: 8px 0; padding: 8px; background: #f8fafc; border-radius: 6px;">${order.desc}</div>` : ''}
+          
+          ${type === 'active' ? createActiveJobStatus(order) : ''}
+          
+          <div class="order-actions">
+            ${createActionButtons(order, type)}
+          </div>
+        </div>
+      `;
+    }
+
+    function createActiveJobStatus(job) {
+      const currentStatus = JOB_STATUSES.find(s => s.key === job.status) || JOB_STATUSES[0];
+      const progress = (JOB_STATUSES.findIndex(s => s.key === job.status) + 1) / JOB_STATUSES.length * 100;
+      
+      return `
+        <div style="margin: 12px 0;">
+          <div class="status-pill ${currentStatus.color}">
+            ${currentStatus.icon} ${currentStatus.label}
+          </div>
+          <div style="margin-top: 8px; background: #e5e7eb; border-radius: 10px; height: 4px;">
+            <div style="background: var(--${currentStatus.color}); height: 100%; border-radius: 10px; width: ${progress}%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createActionButtons(order, type) {
+      switch(type) {
+        case 'inbox':
+          return `
+            <button class="btn success" onclick="acceptOrder('${order.id}')">
+              ✅ Accept Job
+            </button>
+            <button class="btn" onclick="rejectOrder('${order.id}')">
+              ❌ Decline
+            </button>
+            ${order.urgency === 'urgent' ? '<button class="btn danger small" onclick="prioritizeOrder(\'' + order.id + '\')">🚨 Priority</button>' : ''}
+          `;
+        case 'active':
+          const nextStatus = getNextStatus(order.status);
+          return `
+            ${nextStatus ? `<button class="btn primary" onclick="updateJobStatus('${order.id}', '${nextStatus.key}')">${nextStatus.icon} ${nextStatus.label}</button>` : ''}
+            <button class="btn success" onclick="completeJob('${order.id}')">✅ Complete</button>
+            <button class="btn warning small" onclick="generateOTP('${order.id}')">🔐 OTP</button>
+          `;
+        case 'completed':
+          return `
+            <button class="btn small" onclick="viewJobDetails('${order.id}')">📋 Details</button>
+            <button class="btn success small" onclick="requestFeedback('${order.id}')">⭐ Feedback</button>
+          `;
+        default:
+          return '';
+      }
+    }
+
+    // Core Functions
+    function acceptOrder(orderId) {
+      const orderIndex = AppState.inbox.findIndex(o => o.id === orderId);
+      if (orderIndex === -1) return;
+      
+      const order = AppState.inbox[orderIndex];
+      const job = {
+        ...order,
+        status: 'accepted',
+        acceptedAt: new Date().toISOString(),
+        estimatedCompletion: addMinutes(new Date(), 45).toISOString()
+      };
+      
+      AppState.activeJobs.push(job);
+      AppState.inbox.splice(orderIndex, 1);
+      AppState.stats.totalOrders++;
+      
+      logActivity(`✅ Accepted job ${order.id} - ${order.service} for ${order.customerName}`);
+      showToast('Job Accepted', `${order.service} job accepted successfully`, 'success');
+      
+      updateUI();
+      saveData();
+      
+      // Auto-advance to "en route" after 2 seconds
+      setTimeout(() => updateJobStatus(orderId, 'on-way'), 2000);
+    }
+
+    function rejectOrder(orderId) {
+      const orderIndex = AppState.inbox.findIndex(o => o.id === orderId);
+      if (orderIndex === -1) return;
+      
+      const order = AppState.inbox[orderIndex];
+      AppState.inbox.splice(orderIndex, 1);
+      
+      logActivity(`❌ Declined job ${order.id} - ${order.service}`);
+      showToast('Job Declined', 'Order has been declined', 'warning');
+      
+      updateUI();
+      saveData();
+    }
+
+    function updateJobStatus(jobId, newStatus) {
+      const jobIndex = AppState.activeJobs.findIndex(j => j.id === jobId);
+      if (jobIndex === -1) return;
+      
+      const job = AppState.activeJobs[jobIndex];
+      const oldStatus = job.status;
+      job.status = newStatus;
+      job.lastUpdated = new Date().toISOString();
+      
+      // Add timestamps for specific statuses
+      switch(newStatus) {
+        case 'on-way':
+          job.departureTime = new Date().toISOString();
+          break;
+        case 'arrived':
+          job.arrivalTime = new Date().toISOString();
+          break;
+        case 'working':
+          job.workStartTime = new Date().toISOString();
+          break;
+      }
+      
+      AppState.activeJobs[jobIndex] = job;
+      
+      const statusObj = JOB_STATUSES.find(s => s.key === newStatus);
+      logActivity(`📊 Job ${jobId}: ${oldStatus} → ${newStatus}`);
+      showToast('Status Updated', `Job status: ${statusObj.label}`, 'success');
+      
+      updateUI();
+      saveData();
+    }
+
+    function completeJob(jobId) {
+      const jobIndex = AppState.activeJobs.findIndex(j => j.id === jobId);
+      if (jobIndex === -1) return;
+      
+      const job = AppState.activeJobs[jobIndex];
+      job.status = 'completed';
+      job.completedAt = new Date().toISOString();
+      job.completionTime = new Date().toLocaleTimeString();
+      
+      // Calculate earnings
+      const earnings = parseInt(job.price.replace(/[^0-9]/g, '')) || 0;
+      AppState.stats.earnings += earnings;
+      AppState.stats.todayCompleted++;
+      
+      AppState.completedJobs.unshift(job);
+      AppState.activeJobs.splice(jobIndex, 1);
+      
+      logActivity(`✅ Completed job ${jobId} - Earned ${job.price}`);
+      showToast('Job Completed', `Payment of ${job.price} added to wallet`, 'success');
+      
+      updateUI();
+      saveData();
+    }
+
+    function generateOTP(jobId) {
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+      localStorage.setItem(`otp_${jobId}`, otp);
+      
+      showToast('OTP Generated', `Share OTP with customer: ${otp}`, 'success');
+      logActivity(`🔐 Generated OTP for job ${jobId}: ${otp}`);
+      
+      // Auto-expire OTP after 10 minutes
+      setTimeout(() => {
+        localStorage.removeItem(`otp_${jobId}`);
+        logActivity(`⏰ OTP expired for job ${jobId}`);
+      }, 600000);
+    }
+
+    // Control Functions
+    function toggleAvailability() {
+      AppState.settings.available = !AppState.settings.available;
+      const status = AppState.settings.available ? 'Available' : 'Unavailable';
+      const pulse = document.getElementById('statusPulse');
+      const statusText = document.getElementById('statusText');
+      
+      statusText.textContent = `Online • ${status}`;
+      pulse.style.background = AppState.settings.available ? '#10b981' : '#ef4444';
+      
+      logActivity(`🔄 Status changed to ${status.toLowerCase()}`);
+      showToast('Status Updated', `You are now ${status.toLowerCase()}`, 'success');
+      
+      saveData();
+    }
+
+    function toggleAutoAccept() {
+      AppState.settings.autoAccept = !AppState.settings.autoAccept;
+      const status = AppState.settings.autoAccept ? 'enabled' : 'disabled';
+      
+      logActivity(`🤖 Auto-accept ${status}`);
+      showToast('Auto Accept', `Auto-accept has been ${status}`, 'success');
+      
+      if (AppState.settings.autoAccept) {
+        checkAutoAcceptOrders();
+      }
+      
+      saveData();
+    }
+
+    function checkAutoAcceptOrders() {
+      const routineServices = ['Puncture Repair', 'Oil Change'];
+      const eligibleOrder = AppState.inbox.find(order => 
+        routineServices.includes(order.service) && 
+        order.urgency === 'normal'
+      );
+      
+      if (eligibleOrder) {
+        setTimeout(() => acceptOrder(eligibleOrder.id), 1000);
+        logActivity(`🤖 Auto-accepted ${eligibleOrder.service} job`);
+      }
+    }
+
+    function pauseOrders() {
+      AppState.settings.pauseOrders = !AppState.settings.pauseOrders;
+      const status = AppState.settings.pauseOrders ? 'paused' : 'resumed';
+      
+      logActivity(`⏸️ Order acceptance ${status}`);
+      showToast('Orders', `New order acceptance ${status}`, 'warning');
+      
+      saveData();
+    }
+
+    function emergencyMode() {
+      AppState.settings.emergencyMode = !AppState.settings.emergencyMode;
+      
+      if (AppState.settings.emergencyMode) {
+        // Sort inbox by urgency
+        AppState.inbox.sort((a, b) => (b.urgency === 'urgent' ? 1 : 0) - (a.urgency === 'urgent' ? 1 : 0));
+        logActivity('🚨 Emergency mode activated - Urgent orders prioritized');
+        showToast('Emergency Mode', 'Urgent orders will be prioritized', 'danger');
+      } else {
+        logActivity('✅ Emergency mode deactivated');
+        showToast('Normal Mode', 'Returned to normal operation', 'success');
+      }
+      
+      updateUI();
+      saveData();
+    }
+
+    // Import/Export Functions
+    function importOrders() {
+      const textarea = document.getElementById('importData');
+      const data = textarea.value.trim();
+      
+      if (!data) {
+        showToast('Import Error', 'Please paste JSON data first', 'warning');
+        return;
+      }
+      
+      try {
+        const orders = JSON.parse(data);
+        if (!Array.isArray(orders)) {
+          throw new Error('Data must be an array of orders');
+        }
+        
+        let imported = 0;
+        orders.forEach(orderData => {
+          if (orderData.customerName && orderData.service && orderData.location) {
+            const order = {
+              id: orderData.id || `REQ_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+              customerName: orderData.customerName,
+              service: orderData.service,
+              location: orderData.location,
+              phone: orderData.phone || `+91 ${Math.floor(9000000000 + Math.random() * 999999999)}`,
+              desc: orderData.desc || `${orderData.service} service request`,
+              price: orderData.price || `₹${SERVICES[orderData.service]?.price || 500}`,
+              urgency: orderData.urgency || SERVICES[orderData.service]?.urgency || 'normal',
+              vehicleType: orderData.vehicleType || 'Car',
+              timestamp: orderData.timestamp || new Date().toISOString()
+            };
+            
+            if (!AppState.inbox.find(o => o.id === order.id)) {
+              AppState.inbox.push(order);
+              imported++;
+            }
+          }
+        });
+        
+        textarea.value = '';
+        logActivity(`📥 Imported ${imported} orders from JSON`);
+        showToast('Import Success', `${imported} orders imported successfully`, 'success');
+        
+        updateUI();
+        saveData();
+        
+      } catch (error) {
+        showToast('Import Error', error.message, 'danger');
+        logActivity(`⚠️ Import failed: ${error.message}`);
+      }
+    }
+
+    function exportData() {
+      const data = {
+        inbox: AppState.inbox,
+        active: AppState.activeJobs,
+        completed: AppState.completedJobs,
+        stats: AppState.stats,
+        exported: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mechanic_data_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      logActivity('📤 Data exported to file');
+      showToast('Export Success', 'Data exported successfully', 'success');
+    }
+
+    function syncData() {
+      try {
+        // Simulate sync with customer app
+        const customerOrders = localStorage.getItem('customer_orders');
+        if (customerOrders) {
+          const orders = JSON.parse(customerOrders);
+          let synced = 0;
+          
+          orders.forEach(order => {
+            if (!AppState.inbox.find(o => o.id === order.id) && 
+                !AppState.activeJobs.find(j => j.id === order.id)) {
+              AppState.inbox.push(order);
+              synced++;
+            }
+          });
+          
+          if (synced > 0) {
+            AppState.settings.lastSync = new Date().toISOString();
+            logActivity(`🔄 Synced ${synced} new orders from customer app`);
+            showToast('Sync Complete', `${synced} new orders received`, 'success');
+            updateUI();
+            saveData();
+          } else {
+            showToast('Sync Complete', 'No new orders to sync', 'success');
+          }
+        } else {
+          showToast('Sync Info', 'No customer data found', 'warning');
+        }
+      } catch (error) {
+        logActivity(`⚠️ Sync failed: ${error.message}`);
+        showToast('Sync Error', 'Failed to sync data', 'danger');
+      }
+    }
+
+    function syncWithCustomerApp() {
+      if (document.visibilityState === 'visible') {
+        syncData();
+      }
+    }
+
+    // Demo Data
+    function generateDemo() {
+      const demoOrders = [
+        {
+          customerName: 'Priya Sharma',
+          service: 'Puncture Repair',
+          location: 'T Nagar, Chennai',
+          phone: '+91 98765 43210',
+          desc: 'Front tire puncture near metro station',
+          urgency: 'urgent',
+          vehicleType: 'Car'
+        },
+        {
+          customerName: 'Rajesh Kumar',
+          service: 'Battery Jump Start',
+          location: 'Anna Nagar, Chennai',
+          phone: '+91 87654 32109',
+          desc: 'Car won\'t start, battery seems dead',
+          urgency: 'urgent',
+          vehicleType: 'Car'
+        },
+        {
+          customerName: 'Anita Patel',
+          service: 'Engine Diagnosis',
+          location: 'Velachery, Chennai',
+          phone: '+91 76543 21098',
+          desc: 'Strange noise from engine, check needed',
+          urgency: 'normal',
+          vehicleType: 'Bike'
+        }
+      ];
+      
+      let added = 0;
+      demoOrders.forEach(orderData => {
+        const order = {
+          id: `DEMO_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+          ...orderData,
+          price: `₹${SERVICES[orderData.service]?.price || 500}`,
+          timestamp: new Date().toISOString()
+        };
+        
+        AppState.inbox.push(order);
+        added++;
+      });
+      
+      logActivity(`✨ Generated ${added} demo orders`);
+      showToast('Demo Data', `${added} sample orders added`, 'success');
+      
+      updateUI();
+      saveData();
+    }
+
+    // Utility Functions
+    function getTimeInfo(order, type) {
+      const date = new Date(order.timestamp || order.acceptedAt || order.completedAt);
+      const now = new Date();
+      const diff = Math.floor((now - date) / 1000);
+      
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return date.toLocaleDateString();
+    }
+
+    function getNextStatus(currentStatus) {
+      const currentIndex = JOB_STATUSES.findIndex(s => s.key === currentStatus);
+      return currentIndex < JOB_STATUSES.length - 1 ? JOB_STATUSES[currentIndex + 1] : null;
+    }
+
+    function formatCurrency(amount) {
+      return `₹${(amount || 0).toLocaleString('en-IN')}`;
+    }
+
+    function addMinutes(date, minutes) {
+      return new Date(date.getTime() + minutes * 60000);
+    }
+
+    // Activity Log
+    function logActivity(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      const entry = `[${timestamp}] ${message}`;
+      
+      AppState.activityLog.unshift(entry);
+      
+      // Keep only last 100 entries
+      if (AppState.activityLog.length > CONFIG.MAX_LOG_ENTRIES) {
+        AppState.activityLog = AppState.activityLog.slice(0, CONFIG.MAX_LOG_ENTRIES);
+      }
+      
+      updateActivityLog();
+    }
+
+    function updateActivityLog() {
+      const logElement = document.getElementById('activityLog');
+      logElement.textContent = AppState.activityLog.slice(0, 20).join('\n');
+    }
+
+    function clearLog() {
+      AppState.activityLog = [];
+      updateActivityLog();
+      logActivity('🗑️ Activity log cleared');
+    }
+
+    function clearImport() {
+      document.getElementById('importData').value = '';
+      showToast('Cleared', 'Import data cleared', 'success');
+    }
+
+    // Toast Notifications
+    function showToast(title, message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      
+      const icons = {
+        success: '✅',
+        warning: '⚠️',
+        danger: '❌',
+        info: '🔔'
+      };
+      
+      icon.textContent = icons[type] || icons.info;
+      text.textContent = `${title} - ${message}`;
+      
+      toast.className = `toast show ${type}`;
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Quick Actions
+    function acceptNext() {
+      if (AppState.inbox.length > 0) {
+        acceptOrder(AppState.inbox[0].id);
+      } else {
+        showToast('No Orders', 'No pending orders to accept', 'warning');
+      }
+    }
+
+    function updateTimeStamps() {
+      // Update time displays
+      renderInbox();
+      renderActive();
+    }
+
+    function updateControls() {
+      document.getElementById('availabilityToggle').checked = AppState.settings.available;
+      document.getElementById('autoAcceptToggle').checked = AppState.settings.autoAccept;
+    }
+
+    // Additional Helper Functions
+    function prioritizeOrder(orderId) {
+      const orderIndex = AppState.inbox.findIndex(o => o.id === orderId);
+      if (orderIndex === -1) return;
+      
+      const order = AppState.inbox.splice(orderIndex, 1)[0];
+      AppState.inbox.unshift(order);
+      
+      logActivity(`🚨 Prioritized urgent order ${orderId}`);
+      showToast('Order Prioritized', 'Urgent order moved to top', 'warning');
+      
+      updateUI();
+      saveData();
+    }
+
+    function viewJobDetails(jobId) {
+      const job = AppState.completedJobs.find(j => j.id === jobId);
+      if (!job) return;
+      
+      const details = `
+        Job ID: ${job.id}
+        Customer: ${job.customerName}
+        Service: ${job.service}
+        Location: ${job.location}
+        Price: ${job.price}
+        Completed: ${job.completionTime}
+        Duration: ${job.acceptedAt ? Math.floor((new Date(job.completedAt) - new Date(job.acceptedAt)) / 60000) : 'N/A'} minutes
+      `;
+      
+      alert(details);
+      logActivity(`📋 Viewed details for job ${jobId}`);
+    }
+
+    function requestFeedback(jobId) {
+      showToast('Feedback Request', 'Feedback request sent to customer', 'success');
+      logActivity(`⭐ Requested feedback for job ${jobId}`);
+    }
+
+    // Auto-accept routine check
+    setInterval(() => {
+      if (AppState.settings.autoAccept && AppState.settings.available) {
+        checkAutoAcceptOrders();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>

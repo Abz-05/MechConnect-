@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechConnect - Smart Roadside Help</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PT Sans', sans-serif;
+            background: linear-gradient(135deg, #F2E7FA 0%, #E8D5F2 50%, #DFC3EA 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 25px rgba(102, 51, 153, 0.15);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #663399, #8B5FBF);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .verification-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: calc(100vh - 140px);
+            text-align: center;
+        }
+
+        .auth-logo {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            color: #663399;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .location-info {
+            background: linear-gradient(135deg, #E8F5E8, #D4F1D4);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #008080;
+        }
+
+        .verification-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .verified-badge {
+            background: #4CAF50;
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 2px solid #E0D5E8;
+            border-radius: 25px;
+            font-size: 14px;
+            background: #FAFAFA;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #663399;
+            background: white;
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #008080;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .voice-btn:hover {
+            background: #006666;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .service-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: 2px solid #E0D5E8;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #008080;
+            color: white;
+            border-color: #008080;
+            transform: translateY(-2px);
+        }
+
+        .mechanic-card {
+            background: white;
+            border: 2px solid #F0F0F0;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(102, 51, 153, 0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mechanic-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 51, 153, 0.15);
+            border-color: #663399;
+        }
+
+        .mechanic-card.verified {
+            border-color: #4CAF50;
+        }
+
+        .mechanic-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .mechanic-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #663399, #8B5FBF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .mechanic-info h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .mechanic-info p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .trust-badges {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .verified-badge {
+            background: #4CAF50;
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .eshram-badge {
+            background: #FF9800;
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .cert-badge {
+            background: #2196F3;
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .mechanic-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stars {
+            color: #FFD700;
+        }
+
+        .distance {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .price {
+            font-weight: 600;
+            color: #008080;
+            font-size: 15px;
+        }
+
+        .experience {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #008080, #00A0A0);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: 'PT Sans', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 128, 128, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #663399, #8B5FBF);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 15px rgba(102, 51, 153, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .sos-button {
+            position: fixed;
+            bottom: 85px;
+            right: 20px;
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #f44336, #FF6B6B);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+            animation: pulse 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4); }
+            50% { box-shadow: 0 6px 30px rgba(244, 67, 54, 0.8); }
+            100% { box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4); }
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            background: white;
+            border-top: 2px solid #F0F0F0;
+            display: flex;
+            height: 65px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .nav-item:hover {
+            background: #F2E7FA;
+        }
+
+        .nav-item.active {
+            color: #663399;
+            background: #F2E7FA;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        .verification-form {
+            background: #F9F9F9;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #663399;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0D5E8;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'PT Sans', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #663399;
+            background: white;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type=file] {
+            display: none;
+        }
+
+        .file-upload-btn {
+            background: #F0F0F0;
+            border: 2px dashed #CCCCCC;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload-btn:hover {
+            border-color: #663399;
+            background: #F2E7FA;
+        }
+
+        .file-uploaded {
+            background: #E8F5E8;
+            border-color: #4CAF50;
+        }
+
+        .otp-input {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            margin: 25px 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .job-status {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .job-status h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .rating-stars button {
+            background: none;
+            border: none;
+            font-size: 35px;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rating-stars button.active,
+        .rating-stars button:hover {
+            color: #FFD700;
+            transform: scale(1.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .tamil-text {
+            font-style: italic;
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .mechanic-dashboard {
+            background: #FAFAFA;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(102, 51, 153, 0.08);
+            border: 2px solid #F0F0F0;
+        }
+
+        .stat-number {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #008080;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .job-request {
+            background: white;
+            border: 2px solid #F0F0F0;
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .job-request:hover {
+            border-color: #663399;
+            box-shadow: 0 4px 12px rgba(102, 51, 153, 0.1);
+        }
+
+        .job-request.urgent {
+            border-left: 6px solid #f44336;
+            background: #FFF8F8;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            flex: 1;
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #f44336, #FF6B6B);
+            flex: 1;
+        }
+
+        .verification-pending {
+            background: #FFF3E0;
+            border: 2px solid #FF9800;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .verification-pending h3 {
+            color: #F57C00;
+            margin-bottom: 10px;
+        }
+
+        .admin-panel {
+            background: #F5F5F5;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pending-verification {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FF9800;
+        }
+
+        .verification-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-approve {
+            background: #4CAF50;
+            flex: 1;
+        }
+
+        .btn-deny {
+            background: #f44336;
+            flex: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                width: 100%;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔧 MechConnect</h1>
+            <p>Verified Smart Roadside Help • Tamil Nadu</p>
+            <div class="verification-badge" id="userVerificationStatus">
+                🛡️ Verified Driver
+            </div>
+        </div>
+
+        <!-- Authentication Screen -->
+        <div class="screen auth-screen active" id="authScreen">
+            <div class="auth-logo">🔐</div>
+            <h2 class="auth-title">Secure Login</h2>
+            <p class="auth-subtitle">Verified drivers & mechanics only</p>
+            <p class="tamil-text">Verified users mattum dhan access pannalam</p>
+            
+            <div class="verification-form">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="authPhone" placeholder="+91 98765 43210">
+                </div>
+                
+                <div class="form-group">
+                    <label>User Type</label>
+                    <select id="userType">
+                        <option value="driver">Driver (Need Help)</option>
+                        <option value="mechanic">Mechanic (Provide Service)</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" onclick="authenticate()" style="width: 100%; margin-bottom: 15px;">
+                    Login & Verify
+                </button>
+                
+                <button class="btn btn-secondary" onclick="showVerificationForm()" style="width: 100%;">
+                    New User? Get Verified
+                </button>
+            </div>
+        </div>
+
+        <!-- Driver Verification Screen -->
+        <div class="screen" id="driverVerificationScreen">
+            <h2>Driver Verification</h2>
+            <p class="tamil-text">Unga documents verify pannunga</p>
+            
+            <div class="verification-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="driverName" placeholder="Your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="driverPhone" placeholder="+91 98765 43210">
+                </div>
+                
+                <div class="form-group">
+                    <label>Vehicle Type</label>
+                    <select id="vehicleType">
+                        <option value="car">Car</option>
+                        <option value="bike">Motorcycle</option>
+                        <option value="auto">Auto Rickshaw</option>
+                        <option value="truck">Truck/Commercial</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Driving License (Optional)</label>
+                    <div class="file-upload">
+                        <input type="file" id="drivingLicense" accept="image/*,.pdf">
+                        <div class="file-upload-btn" onclick="document.getElementById('drivingLicense').click()">
+                            📄 Upload License
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Emergency Contact</label>
+                    <input type="tel" id="emergencyContact" placeholder="Emergency contact number">
+                </div>
+                
+                <button class="btn btn-primary" onclick="submitDriverVerification()" style="width: 100%; margin-bottom: 10px;">
+                    Submit for Verification
+                </button>
+                
+                <button class="btn btn-secondary" onclick="showScreen('authScreen')" style="width: 100%;">
+                    Back to Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Mechanic Verification Screen -->
+        <div class="screen" id="mechanicVerificationScreen">
+            <h2>Mechanic Verification</h2>
+            <p class="tamil-text">eShram card and certification upload pannunga</p>
+            
+            <div class="verification-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="mechanicName" placeholder="Your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Garage/Shop Name</label>
+                    <input type="text" id="garageName" placeholder="Your garage name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="mechanicPhone" placeholder="+91 98765 43210">
+                </div>
+                
+                <div class="form-group">
+                    <label>Years of Experience</label>
+                    <select id="experience">
+                        <option value="1-3">1-3 years</option>
+                        <option value="4-7">4-7 years</option>
+                        <option value="8-15">8-15 years</option>
+                        <option value="15+">15+ years</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>eShram Card 🆔</label>
+                    <div class="file-upload">
+                        <input type="file" id="eshramCard" accept="image/*,.pdf">
+                        <div class="file-upload-btn" onclick="document.getElementById('eshramCard').click()">
+                            📋 Upload eShram Card
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Certification (Bosch/TVS/Fastrack) 📜</label>
+                    <div class="file-upload">
+                        <input type="file" id="certification" accept="image/*,.pdf">
+                        <div class="file-upload-btn" onclick="document.getElementById('certification').click()">
+                            🏆 Upload Certificate
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Services Offered</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" value="puncture"> Puncture Repair
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" value="battery"> Battery Service
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" value="towing"> Towing
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" value="repair"> General Repair
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="submitMechanicVerification()" style="width: 100%; margin-bottom: 10px;">
+                    Submit for Verification
+                </button>
+                
+                <button class="btn btn-secondary" onclick="showScreen('authScreen')" style="width: 100%;">
+                    Back to Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="screen" id="homeScreen">
+            <div class="location-info">
+                <strong>📍 Current Location</strong>
+                <p>Madurai, Tamil Nadu • GPS Active</p>
+                <div class="verification-status">
+                    <span class="verified-badge">Verified Driver</span>
+                    <span style="font-size: 12px; color: #4CAF50;">✓ Documents Approved</span>
+                </div>
+                <p class="tamil-text">Unga location auto-detect aagiduchi</p>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" placeholder="Enakku puncture help venum... (Type in Tanglish)" id="searchInput">
+                <button class="voice-btn" onclick="startVoiceSearch()" title="Voice Search">🎤</button>
+            </div>
+
+            <div class="service-filters">
+                <button class="filter-btn active" data-service="all">All</button>
+                <button class="filter-btn" data-service="puncture">🛞 Puncture</button>
+                <button class="filter-btn" data-service="battery">🔋 Battery</button>
+                <button class="filter-btn" data-service="towing">🚗 Towing</button>
+                <button class="filter-btn" data-service="repair">🔧 Repair</button>
+            </div>
+
+            <div id="mechanicsList">
+                <!-- Verified mechanics will be populated here -->
+            </div>
+        </div>
+
+        <!-- Booking Screen -->
+        <div class="screen" id="bookingScreen">
+            <h2>Book Verified Mechanic</h2>
+            <div id="selectedMechanicInfo"></div>
+            
+            <div class="verification-form">
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <input type="text" id="serviceType" placeholder="Puncture repair">
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="serviceDescription" placeholder="Vehicle-la puncture aagiduchi. Front tire-la problem irukku." rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phoneNumber" placeholder="+91 98765 43210" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select id="paymentMode">
+                        <option value="escrow">Secure Escrow (Recommended)</option>
+                        <option value="cash">Cash Payment</option>
+                        <option value="upi">UPI Direct</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fixed Price</label>
+                    <input type="text" id="estimatedPrice" readonly style="font-weight: bold; color: #008080;">
+                </div>
+            </div>
+
+            <button class="btn" onclick="confirmBooking()" style="width: 100%; margin-bottom: 10px;">
+                🔒 Secure Book • Trusted Service
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="width: 100%;">
+                Back
+            </button>
+        </div>
+
+        <!-- Job Tracking Screen -->
+        <div class="screen" id="trackingScreen">
+            <div class="job-status" id="jobStatus">
+                <h3>🔍 Finding Verified Mechanic...</h3>
+                <p>Certified mechanics-ku unga request send pannrom</p>
+            </div>
+
+            <div id="mechanicOnWay" style="display: none;">
+                <div class="mechanic-card verified">
+                    <div class="mechanic-header">
+                        <div class="mechanic-avatar" id="trackingMechanicAvatar">R</div>
+                        <div class="mechanic-info">
+                            <h3 id="trackingMechanicName">Ravi Kumar</h3>
+                            <p id="trackingMechanicShop">RK Motors</p>
+                            <div class="experience" id="trackingMechanicExp">8+ years experience</div>
+                        </div>
+                        <div class="trust-badges">
+                            <div class="verified-badge">Verified</div>
+                            <div class="eshram-badge">eShram</div>
+                            <div class="cert-badge">Certified</div>
+                        </div>
+                    </div>
+                    <p><strong>ETA:</strong> <span id="mechanicETA">15 minutes</span></p>
+                    <p><strong>Contact:</strong> <span id="mechanicPhone">+91 98765 43210</span></p>
+                    <p><strong>License:</strong> <span id="mechanicLicense">TN-12-AB-1234</span></p>
+                </div>
+            </div>
+
+            <div id="otpSection" style="display: none;">
+                <h3>Service Completed ✅</h3>
+                <p>Please verify work and enter OTP to release secure payment:</p>
+                <p class="tamil-text">Work check panni OTP kodunga</p>
+                <input type="text" class="otp-input" id="otpInput" placeholder="1234" maxlength="4">
+                <div style="text-align: center; margin: 15px 0;">
+                    <p style="font-size: 12px; color: #666;">Payment held securely until verified</p>
+                </div>
+                <button class="btn" onclick="verifyOTP()" style="width: 100%; margin-top: 10px;">
+                    🔓 Verify & Release Payment
+                </button>
+            </div>
+
+            <button class="btn btn-secondary" onclick="cancelBooking()" style="width: 100%; margin-top: 20px;">
+                Cancel Booking
+            </button>
+        </div>
+
+        <!-- Rating Screen -->
+        <div class="screen" id="ratingScreen">
+            <h2>Rate Verified Mechanic</h2>
+            <p class="tamil-text">Certified mechanic service epdi irundhuchu?</p>
+
+            <div class="mechanic-card verified">
+                <div class="mechanic-header">
+                    <div class="mechanic-avatar" id="ratingMechanicAvatar">R</div>
+                    <div class="mechanic-info">
+                        <h3 id="ratingMechanicName">Ravi Kumar</h3>
+                        <p id="ratingMechanicShop">RK Motors</p>
+                    </div>
+                    <div class="trust-badges">
+                        <div class="verified-badge">Verified</div>
+                        <div class="eshram-badge">eShram</div>
+                        <div class="cert-badge">Bosch Certified</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rating-stars" id="ratingStars">
+                <button onclick="setRating(1)">⭐</button>
+                <button onclick="setRating(2)">⭐</button>
+                <button onclick="setRating(3)">⭐</button>
+                <button onclick="setRating(4)">⭐</button>
+                <button onclick="setRating(5)">⭐</button>
+            </div>
+
+            <div class="form-group">
+                <label>Trust & Service Feedback</label>
+                <textarea id="feedbackText" placeholder="Professional service. eShram verified mechanic, nalla fix pannitaaru." rows="3"></textarea>
+            </div>
+
+            <button class="btn" onclick="submitRating()" style="width: 100%; margin-bottom: 10px;">
+                Submit Rating • Reputation Build Pannu
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="width: 100%;">
+                Skip
+            </button>
+        </div>
+
+        <!-- Mechanic Dashboard Screen -->
+        <div class="screen mechanic-dashboard" id="mechanicScreen">
+            <div class="verification-pending" id="mechanicVerificationStatus" style="display: none;">
+                <h3>⏳ Verification Pending</h3>
+                <p>Your eShram card and certifications are being verified.</p>
+                <p class="tamil-text">Unga documents verify aagitu irukku</p>
+            </div>
+
+            <div id="verifiedMechanicDashboard">
+                <h2>Verified Mechanic Dashboard</h2>
+                <p class="tamil-text">Unga certified job requests and earnings</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">Today Jobs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">₹2,850</div>
+                        <div class="stat-label">Today Earnings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4.9</div>
+                        <div class="stat-label">Trust Rating</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Verified Jobs</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>Priority Requests</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="verified-badge">eShram</div>
+                        <div class="cert-badge">Certified</div>
+                    </div>
+                </div>
+                
+                <div id="jobRequests">
+                    <!-- Job requests will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Verification Panel -->
+        <div class="screen" id="adminScreen">
+            <h2>Admin Verification Panel</h2>
+            <p class="tamil-text">Pending verifications manage pannunga</p>
+
+            <div class="admin-panel">
+                <h3>Pending Driver Verifications</h3>
+                <div id="pendingDrivers">
+                    <!-- Pending driver verifications -->
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <h3>Pending Mechanic Verifications</h3>
+                <div id="pendingMechanics">
+                    <!-- Pending mechanic verifications -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SOS Button -->
+        <button class="sos-button" onclick="triggerSOS()" title="Emergency SOS - Verified Network">
+            SOS
+        </button>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showScreen('homeScreen')">
+                <div class="icon">🏠</div>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('trackingScreen')">
+                <div class="icon">📍</div>
+                <span>Track</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('mechanicScreen')">
+                <div class="icon">🔧</div>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('adminScreen')">
+                <div class="icon">⚙️</div>
+                <span>Admin</span>
+            </div>
+        </div>
+
+        <!-- Enhanced Modals -->
+        <div class="modal" id="sosModal">
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeModal('sosModal')">&times;</button>
+                <h3>🚨 Emergency SOS Activated</h3>
+                <p><strong>Verified Network Alerted:</strong></p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>✅ Nearby certified mechanics notified</li>
+                    <li>✅ Emergency contacts messaged</li>
+                    <li>✅ Location shared securely</li>
+                    <li>✅ Priority assistance triggered</li>
+                </ul>
+                <p class="tamil-text">Verified mechanics-ku urgent alert send pannidichu</p>
+                <button class="btn btn-primary" onclick="closeModal('sosModal')" style="width: 100%; margin-top: 15px;">
+                    OK - Help is Coming
+                </button>
+            </div>
+        </div>
+
+        <div class="modal" id="voiceModal">
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeModal('voiceModal')">&times;</button>
+                <h3>🎤 Tanglish Voice Search</h3>
+                <p>Listening... Speak in Tamil, English, or Tanglish</p>
+                <p class="tamil-text">Tamil-la pesunga, purinjikkum</p>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #008080, #00A0A0); border-radius: 50%; margin: 0 auto; animation: pulse 1.5s infinite; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">🎤</div>
+                </div>
+                <button class="btn btn-secondary" onclick="stopVoiceSearch()" style="width: 100%;">
+                    Stop Listening
+                </button>
+            </div>
+        </div>
+
+        <div class="modal" id="verificationSuccessModal">
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeModal('verificationSuccessModal')">&times;</button>
+                <h3>✅ Verification Submitted</h3>
+                <p>Your documents have been submitted for verification.</p>
+                <p><strong>What happens next:</strong></p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>eShram card verification (24-48 hours)</li>
+                    <li>Certificate authentication</li>
+                    <li>Background verification</li>
+                    <li>Approval notification</li>
+                </ul>
+                <p class="tamil-text">Verification complete aana notification varum</p>
+                <button class="btn btn-primary" onclick="closeModal('verificationSuccessModal')" style="width: 100%; margin-top: 15px;">
+                    Got it!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced sample data with verification details
+        const verifiedMechanics = [
+            {
+                id: 1,
+                name: "Ravi Kumar",
+                shop: "RK Motors & Services",
+                avatar: "R",
+                rating: 4.9,
+                distance: "0.8 km",
+                price: "₹180-250",
+                services: ["puncture", "battery", "repair"],
+                verified: true,
+                eshramVerified: true,
+                certified: "Bosch Certified",
+                experience: "8+ years",
+                phone: "+91 98765 43210",
+                license: "TN-12-AB-1234",
+                completedJobs: 287,
+                eshramId: "ES1234567890"
+            },
+            {
+                id: 2,
+                name: "Murugan S",
+                shop: "Highway Auto Experts",
+                avatar: "M",
+                rating: 4.8,
+                distance: "1.2 km",
+                price: "₹150-220",
+                services: ["puncture", "towing", "battery"],
+                verified: true,
+                eshramVerified: true,
+                certified: "TVS Certified",
+                experience: "12+ years",
+                phone: "+91 98765 43211",
+                license: "TN-12-CD-5678",
+                completedJobs: 423,
+                eshramId: "ES2345678901"
+            },
+            {
+                id: 3,
+                name: "Kumar Raj",
+                shop: "Fast Fix Services",
+                avatar: "K",
+                rating: 4.7,
+                distance: "2.1 km",
+                price: "₹120-180",
+                services: ["battery", "repair", "towing"],
+                verified: true,
+                eshramVerified: true,
+                certified: "Fastrack Certified",
+                experience: "6+ years",
+                phone: "+91 98765 43212",
+                license: "TN-12-EF-9012",
+                completedJobs: 156,
+                eshramId: "ES3456789012"
+            }
+        ];
+
+        const priorityJobRequests = [
+            {
+                id: 1,
+                customerName: "Priya Sharma",
+                location: "Anna Nagar, Chennai",
+                service: "Puncture Repair",
+                description: "Front tire-la puncture, office poganumnu irukku urgent",
+                price: "₹180",
+                urgent: true,
+                distance: "0.5 km",
+                phone: "+91 98765 55555",
+                verified: true,
+                estimatedTime: "15 mins"
+            },
+            {
+                id: 2,
+                name: "Rajesh Kumar",
+                location: "T. Nagar, Chennai",
+                service: "Battery Jump Start",
+                description: "Car start aagala, battery completely down, meeting irukku",
+                price: "₹220",
+                urgent: false,
+                distance: "1.8 km",
+                phone: "+91 98765 55556",
+                verified: true,
+                estimatedTime: "20 mins"
+            }
+        ];
+
+        // Application state
+        let currentUser = null;
+        let currentBooking = null;
+        let currentRating = 0;
+        let activeFilter = 'all';
+        let userType = 'driver';
+        let isAuthenticated = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            // Start with auth screen
+            showScreen('authScreen');
+        });
+
+        function setupEventListeners() {
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeFilter = this.dataset.service;
+                    renderVerifiedMechanics();
+                });
+            });
+
+            // Search input
+            document.getElementById('searchInput')?.addEventListener('input', function() {
+                renderVerifiedMechanics();
+            });
+
+            // File upload handlers
+            ['drivingLicense', 'eshramCard', 'certification'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.addEventListener('change', function() {
+                        const btn = this.parentElement.querySelector('.file-upload-btn');
+                        if (this.files.length > 0) {
+                            btn.textContent = `✅ ${this.files[0].name}`;
+                            btn.classList.add('file-uploaded');
+                        }
+                    });
+                }
+            });
+
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (!isAuthenticated && !this.textContent.includes('Home')) {
+                        alert('Please login first / Munna login pannunga');
+                        return;
+                    }
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function authenticate() {
+            const phone = document.getElementById('authPhone').value;
+            const selectedUserType = document.getElementById('userType').value;
+            
+            if (!phone || phone.length < 10) {
+                alert('Please enter valid phone number / Correct phone number kudunga');
+                return;
+            }
+
+            userType = selectedUserType;
+            
+            // Simulate authentication
+            setTimeout(() => {
+                isAuthenticated = true;
+                currentUser = {
+                    phone: phone,
+                    type: userType,
+                    verified: true
+                };
+
+                if (userType === 'driver') {
+                    showScreen('homeScreen');
+                    renderVerifiedMechanics();
+                } else {
+                    showScreen('mechanicScreen');
+                    renderJobRequests();
+                    // Check if mechanic is verified
+                    const isVerified = Math.random() > 0.3; // 70% chance of being verified
+                    toggleMechanicVerificationStatus(isVerified);
+                }
+                
+                updateUserInterface();
+                alert(`Welcome! Logged in as verified ${userType}`);
+            }, 1000);
+        }
+
+        function showVerificationForm() {
+            const userType = document.getElementById('userType').value;
+            if (userType === 'driver') {
+                showScreen('driverVerificationScreen');
+            } else {
+                showScreen('mechanicVerificationScreen');
+            }
+        }
+
+        function submitDriverVerification() {
+            const name = document.getElementById('driverName').value;
+            const phone = document.getElementById('driverPhone').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const emergencyContact = document.getElementById('emergencyContact').value;
+            
+            if (!name || !phone || !emergencyContact) {
+                alert('Please fill all required fields / Ella fields-um fill pannunga');
+                return;
+            }
+
+            // Simulate verification submission
+            document.getElementById('verificationSuccessModal').style.display = 'block';
+            
+            setTimeout(() => {
+                closeModal('verificationSuccessModal');
+                showScreen('authScreen');
+            }, 3000);
+        }
+
+        function submitMechanicVerification() {
+            const name = document.getElementById('mechanicName').value;
+            const garageName = document.getElementById('garageName').value;
+            const phone = document.getElementById('mechanicPhone').value;
+            const experience = document.getElementById('experience').value;
+            const eshramFile = document.getElementById('eshramCard').files[0];
+            const certFile = document.getElementById('certification').files[0];
+            
+            if (!name || !garageName || !phone || !eshramFile || !certFile) {
+                alert('Please fill all fields and upload required documents / Ella documents-um upload pannunga');
+                return;
+            }
+
+            // Get selected services
+            const selectedServices = [];
+            document.querySelectorAll('#mechanicVerificationScreen input[type="checkbox"]:checked').forEach(cb => {
+                selectedServices.push(cb.value);
+            });
+
+            if (selectedServices.length === 0) {
+                alert('Please select at least one service / Oru service-aavadhu select pannunga');
+                return;
+            }
+
+            // Simulate verification submission
+            document.getElementById('verificationSuccessModal').style.display = 'block';
+            
+            setTimeout(() => {
+                closeModal('verificationSuccessModal');
+                showScreen('authScreen');
+            }, 3000);
+        }
+
+        function renderVerifiedMechanics() {
+            const container = document.getElementById('mechanicsList');
+            if (!container) return;
+            
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredMechanics = verifiedMechanics.filter(mechanic => {
+                const matchesSearch = !searchTerm || 
+                    mechanic.name.toLowerCase().includes(searchTerm) ||
+                    mechanic.shop.toLowerCase().includes(searchTerm);
+                
+                const matchesFilter = activeFilter === 'all' || 
+                    mechanic.services.includes(activeFilter);
+                
+                return matchesSearch && matchesFilter;
+            });
+
+            container.innerHTML = filteredMechanics.map(mechanic => `
+                <div class="mechanic-card verified slide-up" onclick="selectVerifiedMechanic(${mechanic.id})">
+                    <div class="mechanic-header">
+                        <div class="mechanic-avatar">${mechanic.avatar}</div>
+                        <div class="mechanic-info">
+                            <h3>${mechanic.name}</h3>
+                            <p>${mechanic.shop}</p>
+                            <div class="experience">${mechanic.experience} experience • ${mechanic.completedJobs} jobs</div>
+                        </div>
+                        <div class="trust-badges">
+                            <div class="verified-badge">Verified</div>
+                            <div class="eshram-badge">eShram</div>
+                            <div class="cert-badge">${mechanic.certified}</div>
+                        </div>
+                    </div>
+                    <div class="mechanic-details">
+                        <div class="rating">
+                            <span class="stars">⭐</span>
+                            <span>${mechanic.rating}</span>
+                        </div>
+                        <div class="distance">${mechanic.distance}</div>
+                        <div class="price">${mechanic.price}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderJobRequests() {
+            const container = document.getElementById('jobRequests');
+            if (!container) return;
+            
+            container.innerHTML = priorityJobRequests.map(job => `
+                <div class="job-request ${job.urgent ? 'urgent' : ''}">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h4>${job.customerName} ${job.urgent ? '🚨' : ''} ${job.verified ? '✅' : ''}</h4>
+                            <p><strong>${job.service}</strong></p>
+                            <p style="font-size: 12px; color: #666;">${job.location} • ${job.distance} • ETA: ${job.estimatedTime}</p>
+                            <p style="font-size: 14px; margin: 8px 0;">${job.description}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="price">${job.price}</div>
+                            <p style="font-size: 10px; color: #666;">📞 ${job.phone}</p>
+                            ${job.verified ? '<div class="verified-badge" style="margin-top: 5px;">Verified</div>' : ''}
+                        </div>
+                    </div>
+                    <div class="job-actions">
+                        <button class="btn btn-accept" onclick="acceptVerifiedJob(${job.id})">Accept Job</button>
+                        <button class="btn btn-reject" onclick="rejectJob(${job.id})">Decline</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectVerifiedMechanic(mechanicId) {
+            const mechanic = verifiedMechanics.find(m => m.id === mechanicId);
+            currentBooking = mechanic;
+            
+            document.getElementById('selectedMechanicInfo').innerHTML = `
+                <div class="mechanic-card verified">
+                    <div class="mechanic-header">
+                        <div class="mechanic-avatar">${mechanic.avatar}</div>
+                        <div class="mechanic-info">
+                            <h3>${mechanic.name}</h3>
+                            <p>${mechanic.shop}</p>
+                            <div class="experience">${mechanic.experience} • ${mechanic.completedJobs} completed jobs</div>
+                        </div>
+                        <div class="trust-badges">
+                            <div class="verified-badge">Verified</div>
+                            <div class="eshram-badge">eShram</div>
+                            <div class="cert-badge">${mechanic.certified}</div>
+                        </div>
+                    </div>
+                    <div class="mechanic-details">
+                        <div class="rating">
+                            <span class="stars">⭐</span>
+                            <span>${mechanic.rating}</span>
+                        </div>
+                        <div class="distance">${mechanic.distance}</div>
+                        <div class="price">${mechanic.price}</div>
+                    </div>
+                    <p style="font-size: 12px; color: #4CAF50; margin-top: 10px;">
+                        ✓ eShram ID: ${mechanic.eshramId} | License: ${mechanic.license}
+                    </p>
+                </div>
+            `;
+            
+            // Pre-fill form
+            if (activeFilter !== 'all') {
+                document.getElementById('serviceType').value = activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1);
+            }
+            document.getElementById('estimatedPrice').value = mechanic.price;
+            document.getElementById('phoneNumber').value = currentUser?.phone || '+91 98765 43210';
+            
+            showScreen('bookingScreen');
+        }
+
+        function confirmBooking() {
+            if (!currentBooking) return;
+            
+            const serviceType = document.getElementById('serviceType').value;
+            const description = document.getElementById('serviceDescription').value;
+            const paymentMode = document.getElementById('paymentMode').value;
+            
+            if (!serviceType || !description) {
+                alert('Please fill all fields / Ella details-um kudunga');
+                return;
+            }
+            
+            // Start verified job tracking
+            showScreen('trackingScreen');
+            simulateVerifiedJobProgress();
+        }
+
+        function simulateVerifiedJobProgress() {
+            const jobStatus = document.getElementById('jobStatus');
+            const mechanicOnWay = document.getElementById('mechanicOnWay');
+            const otpSection = document.getElementById('otpSection');
+            
+            // Step 1: Finding verified mechanic
+            setTimeout(() => {
+                jobStatus.innerHTML = '<h3>✅ Verified Mechanic Found!</h3><p>Certified mechanic accepted your request</p>';
+                mechanicOnWay.style.display = 'block';
+                
+                // Update verified mechanic details
+                document.getElementById('trackingMechanicAvatar').textContent = currentBooking.avatar;
+                document.getElementById('trackingMechanicName').textContent = currentBooking.name;
+                document.getElementById('trackingMechanicShop').textContent = currentBooking.shop;
+                document.getElementById('trackingMechanicExp').textContent = currentBooking.experience + ' experience';
+                document.getElementById('mechanicPhone').textContent = currentBooking.phone;
+                document.getElementById('mechanicLicense').textContent = currentBooking.license;
+            }, 2000);
+            
+            // Step 2: Verified mechanic on the way
+            setTimeout(() => {
+                jobStatus.innerHTML = '<h3>🚗 Certified Mechanic En Route</h3><p>eShram verified mechanic vanthutu irukkaaru</p>';
+                document.getElementById('mechanicETA').textContent = '8 minutes';
+            }, 4000);
+            
+            // Step 3: Mechanic arrived
+            setTimeout(() => {
+                jobStatus.innerHTML = '<h3>🔧 Professional Service Started</h3><p>Certified mechanic arrived and working</p>';
+                document.getElementById('mechanicETA').textContent = 'Arrived & Working';
+            }, 8000);
+            
+            // Step 4: Service completed
+            setTimeout(() => {
+                jobStatus.innerHTML = '<h3>✅ Service Professionally Completed</h3><p>Quality work completed by verified mechanic</p>';
+                otpSection.style.display = 'block';
+                
+                // Generate secure OTP
+                const otp = Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem('currentOTP', otp);
+                console.log('Secure Demo OTP:', otp);
+                alert(`Secure Verification OTP: ${otp}\n(Check console for OTP)`);
+            }, 12000);
+        }
+
+        function verifyOTP() {
+            const enteredOTP = document.getElementById('otpInput').value;
+            const correctOTP = localStorage.getItem('currentOTP');
+            
+            if (enteredOTP === correctOTP) {
+                const amount = currentBooking.price.split('-')[0];
+                alert(`✅ Payment Released Successfully!\n${amount} securely transferred to verified mechanic`);
+                showScreen('ratingScreen');
+                
+                // Update rating screen
+                document.getElementById('ratingMechanicAvatar').textContent = currentBooking.avatar;
+                document.getElementById('ratingMechanicName').textContent = currentBooking.name;
+                document.getElementById('ratingMechanicShop').textContent = currentBooking.shop;
+            } else {
+                alert('Wrong OTP! Please check verification code / Thappu OTP, check pannu');
+            }
+        }
+
+        function setRating(stars) {
+            currentRating = stars;
+            const ratingStars = document.querySelectorAll('#ratingStars button');
+            ratingStars.forEach((star, index) => {
+                if (index < stars) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function submitRating() {
+            if (currentRating === 0) {
+                alert('Please select a rating / Rating kudunga');
+                return;
+            }
+            
+            const feedback = document.getElementById('feedbackText').value;
+            
+            alert(`✅ Rating Submitted: ${currentRating} stars\nHelping build mechanic reputation in verified network!`);
+            
+            // Reset and go home
+            resetBookingState();
+            showScreen('homeScreen');
+        }
+
+        function acceptVerifiedJob(jobId) {
+            const job = priorityJobRequests.find(j => j.id === jobId);
+            if (job) {
+                alert(`✅ Verified Job Accepted!\nCustomer: ${job.customerName}\nService: ${job.service}\nLocation: ${job.location}\nPayment: ${job.price} (Escrow Protected)`);
+                
+                // Remove job from list and update stats
+                const jobIndex = priorityJobRequests.findIndex(j => j.id === jobId);
+                if (jobIndex > -1) {
+                    priorityJobRequests.splice(jobIndex, 1);
+                    renderJobRequests();
+                    updateMechanicStats();
+                }
+            }
+        }
+
+        function rejectJob(jobId) {
+            const job = priorityJobRequests.find(j => j.id === jobId);
+            if (job) {
+                alert(`Job declined for ${job.customerName}`);
+                
+                const jobIndex = priorityJobRequests.findIndex(j => j.id === jobId);
+                if (jobIndex > -1) {
+                    priorityJobRequests.splice(jobIndex, 1);
+                    renderJobRequests();
+                }
+            }
+        }
+
+        function updateMechanicStats() {
+            // Update dashboard stats when jobs are accepted
+            const statCards = document.querySelectorAll('.stat-number');
+            if (statCards.length >= 4) {
+                const todayJobs = parseInt(statCards[0].textContent) + 1;
+                const todayEarnings = parseInt(statCards[1].textContent.replace('₹', '').replace(',', '')) + 200;
+                
+                statCards[0].textContent = todayJobs;
+                statCards[1].textContent = '₹' + todayEarnings.toLocaleString();
+            }
+        }
+
+        function toggleMechanicVerificationStatus(isVerified) {
+            const pendingDiv = document.getElementById('mechanicVerificationStatus');
+            const dashboardDiv = document.getElementById('verifiedMechanicDashboard');
+            
+            if (isVerified) {
+                pendingDiv.style.display = 'none';
+                dashboardDiv.style.display = 'block';
+            } else {
+                pendingDiv.style.display = 'block';
+                dashboardDiv.style.display = 'none';
+            }
+        }
+
+        function startVoiceSearch() {
+            document.getElementById('voiceModal').style.display = 'block';
+            
+            // Simulate Tanglish voice recognition
+            setTimeout(() => {
+                const tanglishPhrases = [
+                    "Enakku puncture help venum urgent-aa",
+                    "Battery problem irukku, jump start pannunga",
+                    "Car start aagala, mechanic venum",
+                    "Towing service venum, accident aagiduchi",
+                    "Engine problem irukku, check pannunga"
+                ];
+                const randomPhrase = tanglishPhrases[Math.floor(Math.random() * tanglishPhrases.length)];
+                document.getElementById('searchInput').value = randomPhrase;
+                
+                closeModal('voiceModal');
+                renderVerifiedMechanics();
+            }, 3000);
+        }
+
+        function stopVoiceSearch() {
+            closeModal('voiceModal');
+        }
+
+        function triggerSOS() {
+            document.getElementById('sosModal').style.display = 'block';
+            
+            // Simulate SOS alert to verified network
+            console.log('🚨 EMERGENCY SOS TRIGGERED');
+            console.log('- Priority alert sent to verified mechanics within 5km radius');
+            console.log('- Emergency contacts notified with GPS location');
+            console.log('- Police control room alerted (if integrated)');
+            console.log('- Insurance company notified (if linked)');
+            
+            // In production, this would:
+            // 1. Send high-priority push notifications to nearby verified mechanics
+            // 2. SMS alerts to registered emergency contacts
+            // 3. Share live location with trusted network
+            // 4. Escalate to emergency services if no response in 10 minutes
+        }
+
+        function cancelBooking() {
+            if (confirm('Are you sure you want to cancel? / Cancel pannalenga confirm?')) {
+                resetBookingState();
+                showScreen('homeScreen');
+                alert('Booking cancelled successfully');
+            }
+        }
+
+        function resetBookingState() {
+            currentBooking = null;
+            currentRating = 0;
+            document.getElementById('otpInput').value = '';
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('serviceDescription').value = '';
+            localStorage.removeItem('currentOTP');
+        }
+
+        function updateUserInterface() {
+            // Update user verification status in header
+            const statusBadge = document.getElementById('userVerificationStatus');
+            if (statusBadge && currentUser) {
+                if (currentUser.type === 'driver') {
+                    statusBadge.innerHTML = '🛡️ Verified Driver';
+                } else {
+                    statusBadge.innerHTML = '🔧 Certified Mechanic';
+                }
+            }
+            
+            // Update phone number in booking form
+            const phoneInput = document.getElementById('phoneNumber');
+            if (phoneInput && currentUser) {
+                phoneInput.value = currentUser.phone;
+            }
+        }
+
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen with animation
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active', 'fade-in');
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    targetScreen.classList.remove('fade-in');
+                }, 500);
+            }
+            
+            // Update navigation
+            updateNavigation(screenId);
+        }
+
+        function updateNavigation(screenId) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set active nav based on screen
+            const navItems = document.querySelectorAll('.nav-item');
+            if (screenId === 'homeScreen' && navItems[0]) {
+                navItems[0].classList.add('active');
+            } else if (screenId === 'trackingScreen' && navItems[1]) {
+                navItems[1].classList.add('active');
+            } else if (screenId === 'mechanicScreen' && navItems[2]) {
+                navItems[2].classList.add('active');
+            } else if (screenId === 'adminScreen' && navItems[3]) {
+                navItems[3].classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Real-time simulation for mechanic dashboard
+        setInterval(() => {
+            if (document.getElementById('mechanicScreen').classList.contains('active') && isAuthenticated && userType === 'mechanic') {
+                // Randomly add new verified job requests
+                if (Math.random() < 0.08 && priorityJobRequests.length < 4) {
+                    const customers = ['Priya Sharma', 'Rajesh Kumar', 'Meera Devi', 'Kumar Raj', 'Divya S'];
+                    const services = ['Puncture Repair', 'Battery Jump Start', 'Towing Service', 'Engine Diagnosis', 'Brake Check'];
+                    const locations = ['Anna Nagar', 'T. Nagar', 'Velachery', 'Adyar', 'Guindy', 'Tambaram', 'Porur'];
+                    const descriptions = [
+                        'Tire puncture aagiduchi, office poganumnu irukku',
+                        'Battery completely dead, meeting-ku poganum',
+                        'Accident aagiduchi, towing help venum urgent',
+                        'Engine sound strange-aa irukku, check pannunga',
+                        'Brake pedal soft-aa irukku, safety check venum'
+                    ];
+                    
+                    const newJob = {
+                        id: Date.now(),
+                        customerName: customers[Math.floor(Math.random() * customers.length)],
+                        location: locations[Math.floor(Math.random() * locations.length)] + ', Chennai',
+                        service: services[Math.floor(Math.random() * services.length)],
+                        description: descriptions[Math.floor(Math.random() * descriptions.length)],
+                        price: '₹' + (150 + Math.floor(Math.random() * 200)),
+                        urgent: Math.random() < 0.4,
+                        distance: (0.5 + Math.random() * 4).toFixed(1) + ' km',
+                        phone: '+91 98765 ' + Math.floor(10000 + Math.random() * 90000),
+                        verified: Math.random() > 0.2, // 80% verified customers
+                        estimatedTime: (10 + Math.floor(Math.random() * 20)) + ' mins'
+                    };
+                    
+                    priorityJobRequests.push(newJob);
+                    renderJobRequests();
+                    
+                    // Show notification for new job
+                    if (newJob.urgent) {
+                        setTimeout(() => {
+                            alert(`🚨 URGENT JOB REQUEST\nCustomer: ${newJob.customerName}\nService: ${newJob.service}\nLocation: ${newJob.location}`);
+                        }, 1000);
+                    }
+                }
+            }
+        }, 12000);
+
+        // Enhanced Web Speech API integration (if supported)
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-IN'; // Indian English for better Tanglish recognition
+            
+            window.startActualVoiceSearch = function() {
+                try {
+                    recognition.start();
+                    document.getElementById('voiceModal').style.display = 'block';
+                } catch (error) {
+                    console.error('Speech recognition error:', error);
+                    startVoiceSearch(); // Fallback to simulation
+                }
+            };
+            
+            recognition.onresult = function(event) {
+                const result = event.results[0][0].transcript;
+                document.getElementById('searchInput').value = result;
+                closeModal('voiceModal');
+                renderVerifiedMechanics();
+                
+                // Show confidence score for demo
+                console.log(`Voice recognition: "${result}" (Confidence: ${event.results[0][0].confidence})`);
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                closeModal('voiceModal');
+                alert('Voice recognition error. Please try typing instead.');
+            };
+            
+            recognition.onend = function() {
+                closeModal('voiceModal');
+            };
+        }
+
+        // Demo functions for hackathon presentation
+        window.demoFunctions = {
+            addVerifiedMechanic: function(name, shop, rating, certified) {
+                const newMechanic = {
+                    id: Date.now(),
+                    name: name,
+                    shop: shop,
+                    avatar: name.charAt(0).toUpperCase(),
+                    rating: rating || 4.5,
+                    distance: (Math.random() * 5).toFixed(1) + ' km',
+                    price: '₹' + (150 + Math.floor(Math.random() * 200)) + '-' + (250 + Math.floor(Math.random() * 200)),
+                    services: ['puncture', 'battery', 'repair'][Math.floor(Math.random() * 3)],
+                    verified: true,
+                    eshramVerified: true,
+                    certified: certified || 'Bosch Certified',
+                    experience: (Math.floor(Math.random() * 15) + 3) + '+ years',
+                    phone: '+91 98765 ' + Math.floor(10000 + Math.random() * 90000),
+                    license: 'TN-12-' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + '-' + Math.floor(1000 + Math.random() * 9000),
+                    completedJobs: Math.floor(50 + Math.random() * 400),
+                    eshramId: 'ES' + Math.floor(1000000000 + Math.random() * 9000000000)
+                };
+                verifiedMechanics.push(newMechanic);
+                renderVerifiedMechanics();
+                console.log('Added verified mechanic:', newMechanic);
+            },
+            
+            simulateVerifiedBooking: function() {
+                if (verifiedMechanics.length > 0 && isAuthenticated) {
+                    selectVerifiedMechanic(verifiedMechanics[0].id);
+                } else {
+                    alert('Please login as driver first');
+                }
+            },
+            
+            generateSecureOTP: function() {
+                const otp = '1234';
+                localStorage.setItem('currentOTP', otp);
+                console.log('Demo Secure OTP set to:', otp);
+                return otp;
+            },
+            
+            showAdminPanel: function() {
+                showScreen('adminScreen');
+                renderPendingVerifications();
+            },
+            
+            triggerUrgentJob: function() {
+                const urgentJob = {
+                    id: Date.now(),
+                    customerName: 'Emergency Customer',
+                    location: 'Highway Breakdown, Chennai',
+                    service: 'Emergency Towing',
+                    description: '🚨 Highway-la car breakdown aagiduchi, immediate help venum',
+                    price: '₹500',
+                    urgent: true,
+                    distance: '2.1 km',
+                    phone: '+91 98765 99999',
+                    verified: true,
+                    estimatedTime: '10 mins'
+                };
+                priorityJobRequests.unshift(urgentJob);
+                renderJobRequests();
+                alert('🚨 URGENT JOB TRIGGERED - Check mechanic dashboard');
+            }
+        };
+
+        function renderPendingVerifications() {
+            // Demo pending verifications for admin panel
+            const pendingDrivers = document.getElementById('pendingDrivers');
+            const pendingMechanics = document.getElementById('pendingMechanics');
+            
+            if (pendingDrivers) {
+                pendingDrivers.innerHTML = `
+                    <div class="pending-verification">
+                        <h4>Arjun Kumar</h4>
+                        <p>Phone: +91 98765 11111</p>
+                        <p>Vehicle: Car</p>
+                        <p>Documents: Driving License uploaded</p>
+                        <div class="verification-actions">
+                            <button class="btn btn-approve">Approve</button>
+                            <button class="btn btn-deny">Deny</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (pendingMechanics) {
+                pendingMechanics.innerHTML = `
+                    <div class="pending-verification">
+                        <h4>Selvam Mechanics</h4>
+                        <p>Mechanic: Selvam R</p>
+                        <p>Phone: +91 98765 22222</p>
+                        <p>Experience: 10+ years</p>
+                        <p>Documents: eShram Card ✅, Bosch Certificate ✅</p>
+                        <div class="verification-actions">
+                            <button class="btn btn-approve">Verify & Approve</button>
+                            <button class="btn btn-deny">Reject</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize demo mode
+        console.log('🔧 MechConnect Enhanced MVP Loaded Successfully!');
+        console.log('📋 Features: eShram verification, certification-based trust, Tanglish support');
+        console.log('🚀 Demo functions available in window.demoFunctions:');
+        console.log('   - demoFunctions.simulateVerifiedBooking()');
+        console.log('   - demoFunctions.addVerifiedMechanic("Name", "Shop", 4.8, "Certified")');
+        console.log('   - demoFunctions.triggerUrgentJob()');
+        console.log('   - demoFunctions.showAdminPanel()');
+
+        // Auto-populate some initial data for demo
+        setTimeout(() => {
+            if (document.getElementById('homeScreen') && isAuthenticated && userType === 'driver') {
+                renderVerifiedMechanics();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

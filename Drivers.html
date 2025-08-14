@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MechConnect — Enhanced User MVP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #0ea5e9;
+      --accent-dark: #0284c7;
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --success: #10b981;
+      --success-dark: #059669;
+      --warning: #f59e0b;
+      --warning-dark: #d97706;
+      --card: #ffffff;
+      --bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+      min-height: calc(100vh - 24px);
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 24px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      opacity: 0.1;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .content {
+      padding: 20px;
+      height: calc(100vh - 200px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+
+    .content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .content::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .location-card {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 1px solid #86efac;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .location-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20px;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(34,197,94,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .location-card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .location-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 4px;
+      color: var(--success-dark);
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 16px 56px 16px 20px;
+      border-radius: 50px;
+      border: 2px solid var(--border);
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14,165,233,0.1);
+      transform: translateY(-1px);
+    }
+
+    .voice-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border: none;
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .voice-btn:hover {
+      transform: translateY(-50%) scale(1.05);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .voice-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 24px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: var(--shadow);
+    }
+
+    .meta h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .meta p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      padding: 14px 24px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      min-height: 48px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    }
+
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .btn.danger {
+      background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+    }
+
+    .btn.success {
+      background: linear-gradient(135deg, var(--success), var(--success-dark));
+    }
+
+    .btn.warning {
+      background: linear-gradient(135deg, var(--warning), var(--warning-dark));
+    }
+
+    .btn.full-width {
+      width: 100%;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    .sos {
+      position: fixed;
+      right: 24px;
+      bottom: 120px;
+      background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+      color: white;
+      border-radius: 50%;
+      width: 72px;
+      height: 72px;
+      border: none;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--shadow-xl);
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .sos:hover {
+      transform: scale(1.1);
+      box-shadow: 0 20px 40px rgba(239,68,68,0.4);
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      height: 80px;
+      padding: 8px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      padding: 8px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: rgba(37,99,235,0.1);
+    }
+
+    .nav-item .nav-icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: white;
+      color: var(--text);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14,165,233,0.1);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .otp-input {
+      font-size: 32px;
+      letter-spacing: 12px;
+      text-align: center;
+      padding: 16px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .status-card {
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-card.searching {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: var(--warning-dark);
+      border: 1px solid #fed7aa;
+    }
+
+    .status-card.assigned {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: var(--primary-dark);
+      border: 1px solid #93c5fd;
+    }
+
+    .status-card.ongoing {
+      background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+      color: #7c3aed;
+      border: 1px solid #c4b5fd;
+    }
+
+    .status-card.completed {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      color: var(--success-dark);
+      border: 1px solid #86efac;
+    }
+
+    .status-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .status-subtitle {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .progress-indicator {
+      width: 100%;
+      height: 6px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .rating-stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .rating-stars button {
+      font-size: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #e2e8f0;
+      transition: all 0.3s ease;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .rating-stars button:hover {
+      color: #fbbf24;
+      transform: scale(1.1);
+    }
+
+    .rating-stars button.active {
+      color: #f59e0b;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .alert.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert.warning {
+      background: #fffbeb;
+      border-color: #fed7aa;
+      color: #92400e;
+    }
+
+    .alert.success {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .alert.danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .tamil-text {
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .small-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .floating-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid var(--border);
+      max-width: 320px;
+      z-index: 3000;
+      transform: translateX(400px);
+      transition: all 0.5s ease;
+    }
+
+    .floating-notification.show {
+      transform: translateX(0);
+    }
+
+    .history-item {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      transition: all 0.3s ease;
+    }
+
+    .history-item:hover {
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .service-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--primary);
+      color: white;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .emergency-banner {
+      background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+      color: white;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emergency-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .footer-note {
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 480px) {
+      .app {
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        margin: 0;
+      }
+      
+      body {
+        padding: 0;
+      }
+      
+      .content {
+        height: calc(100vh - 180px);
+      }
+      
+      .btn-group {
+        flex-direction: column;
+      }
+      
+      .btn-group .btn {
+        flex: none;
+      }
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --card: #1e293b;
+        --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        --surface: #334155;
+        --border: #475569;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="header">
+      <div class="header-content">
+        <h1>🔧 MechConnect</h1>
+        <p>Enhanced User Experience • MVP Demo</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- AUTHENTICATION SCREEN -->
+      <div class="screen active" id="authScreen">
+        <div class="card">
+          <div class="card-header">
+            <div class="avatar">🚗</div>
+            <div class="meta">
+              <h3>Welcome to MechConnect</h3>
+              <p>Get roadside assistance instantly</p>
+            </div>
+          </div>
+          
+          <div class="alert info">
+            <strong>Demo Mode:</strong> This is a prototype showcasing user experience without backend integration.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📱 Phone Number</label>
+            <input id="authPhone" type="tel" class="form-input" placeholder="+91 98765 43210">
+            <div class="tamil-text">Ungaloda phone number enter pannunga</div>
+          </div>
+
+          <button class="btn primary full-width" onclick="authenticate()">
+            <span>🔐</span> Login & Continue
+          </button>
+
+          <div style="height: 12px;"></div>
+
+          <button class="btn secondary full-width" onclick="showScreen('driverVerificationScreen')">
+            <span>📋</span> New User? Get Verified
+          </button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">🚀 Quick Demo Actions</h3>
+          <div class="btn-group">
+            <button class="btn" onclick="window.demoFunctions.quickLogin()">Quick Login</button>
+            <button class="btn secondary" onclick="window.demoFunctions.clearHistory()">Clear History</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRIVER VERIFICATION SCREEN -->
+      <div class="screen" id="driverVerificationScreen">
+        <div class="card">
+          <div class="card-header">
+            <div class="avatar">📋</div>
+            <div class="meta">
+              <h3>Driver Verification</h3>
+              <p>Complete your profile to get started</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">👤 Full Name</label>
+            <input id="driverName" type="text" class="form-input" placeholder="Enter your full name">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📱 Phone Number</label>
+            <input id="driverPhone" type="tel" class="form-input" placeholder="+91 98765 43210">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">🚗 Vehicle Type</label>
+            <select id="vehicleType" class="form-select">
+              <option value="Car">🚗 Car</option>
+              <option value="Bike">🏍️ Motorcycle/Scooter</option>
+              <option value="Auto">🛺 Auto Rickshaw</option>
+              <option value="Truck">🚛 Truck/Commercial</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">🆘 Emergency Contact</label>
+            <input id="emergencyContact" type="tel" class="form-input" placeholder="Emergency contact number">
+          </div>
+
+          <div class="alert warning">
+            <strong>📄 Document Upload:</strong> In production, you would upload driving license and vehicle registration here.
+          </div>
+
+          <div class="btn-group">
+            <button class="btn success full-width" onclick="submitDriverVerification()">
+              <span>✅</span> Submit for Verification
+            </button>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <button class="btn secondary full-width" onclick="showScreen('authScreen')">
+            <span>←</span> Back to Login
+          </button>
+        </div>
+      </div>
+
+      <!-- HOME SCREEN -->
+      <div class="screen" id="homeScreen">
+        <div class="location-card">
+          <div class="location-card-content">
+            <div class="location-title">
+              <span>📍</span>
+              <strong>Current Location</strong>
+            </div>
+            <div class="small-text">Madurai, Tamil Nadu • GPS Demo Active</div>
+            <div class="tamil-text">Ungaloda location auto-detect aagiduchi</div>
+          </div>
+        </div>
+
+        <div class="search-container">
+          <input id="searchInput" class="search-input" placeholder="Describe your problem... (puncture, battery, towing)">
+          <button class="voice-btn" onclick="startVoiceSearch()">🎤</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="avatar">🛠️</div>
+            <div class="meta">
+              <h3>Request Assistance</h3>
+              <p>Get help from certified mechanics</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">🔧 Service Type</label>
+            <select id="requestService" class="form-select">
+              <option value="Puncture Repair">🛞 Puncture Repair</option>
+              <option value="Battery Jump Start">🔋 Battery Jump Start</option>
+              <option value="Towing Service">🚗 Towing Service</option>
+              <option value="Engine Trouble">⚙️ Engine Trouble</option>
+              <option value="Fuel Emergency">⛽ Fuel Emergency</option>
+              <option value="Key Lockout">🔑 Key Lockout</option>
+              <option value="General Repair">🔧 General Repair</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📝 Problem Description</label>
+            <textarea id="requestDesc" class="form-textarea" placeholder="Describe your issue in detail... (e.g., front tire puncture near highway)"></textarea>
+            <div class="tamil-text">Problem details-a clear-aa explain pannunga</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📞 Contact Phone</label>
+            <input id="contactPhone" type="tel" class="form-input" readonly>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn primary" onclick="confirmRequest()">
+              <span>🚨</span> Request Help
+            </button>
+            <button class="btn danger" onclick="openModal('sosModal')">
+              <span>🆘</span> Emergency SOS
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">💡 Safety Tips</h3>
+          <div class="small-text">
+            • Move your vehicle to the roadside safely<br>
+            • Turn on hazard lights<br>
+            • Share your location with a trusted contact<br>
+            • Stay inside or near your vehicle<br>
+            • Keep emergency contact numbers handy
+          </div>
+          <div class="tamil-text">Safety first! Hazard lights on panni, safe-aa irungga</div>
+        </div>
+      </div>
+
+      <!-- TRACKING SCREEN -->
+      <div class="screen" id="trackingScreen">
+        <div id="jobStatus" class="status-card searching">
+          <div class="status-title">🏠 Ready to Help</div>
+          <div class="status-subtitle">Tap "Request Help" on Home to start your service request</div>
+        </div>
+
+        <div id="progressSection" style="display: none;">
+          <div class="card">
+            <h3>📊 Request Progress</h3>
+            <div class="progress-indicator">
+              <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div id="progressText" class="small-text" style="margin-top: 8px; text-align: center;"></div>
+          </div>
+        </div>
+
+        <div id="otpSection" style="display: none;" class="card">
+          <div class="card-header">
+            <div class="avatar">🔐</div>
+            <div class="meta">
+              <h3>Service Verification</h3>
+              <p>Confirm completion with OTP</p>
+            </div>
+          </div>
+          
+          <div class="alert success">
+            <strong>✅ Service Completed!</strong> Please verify with the OTP shared by your mechanic.
+          </div>
+
+          <div class="tamil-text">Mechanic-oda OTP verify pannunga, payment release aagum</div>
+
+          <div class="form-group">
+            <label class="form-label">🔢 Enter 4-Digit OTP</label>
+            <input id="otpInput" maxlength="4" placeholder="1234" class="otp-input">
+          </div>
+
+          <div class="btn-group">
+            <button class="btn success" onclick="verifyOTP()">
+              <span>🔓</span> Verify & Complete
+            </button>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <button class="btn danger full-width" onclick="cancelRequest()">
+            <span>❌</span> Cancel Request
+          </button>
+        </div>
+
+        <div id="trackingHints" class="card">
+          <h3>ℹ️ Demo Information</h3>
+          <div class="small-text">
+            This prototype simulates the complete service flow:<br>
+            • Searching for nearby mechanics<br>
+            • Assignment and arrival notifications<br>
+            • Service progress updates<br>
+            • OTP verification system<br>
+            • Payment and rating flow
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📱 Real-time Features (Production)</h3>
+          <div class="small-text">
+            • Live GPS tracking of mechanic<br>
+            • WhatsApp/SMS notifications<br>
+            • Voice call integration<br>
+            • Photo documentation<br>
+            • Digital payment gateway
+          </div>
+        </div>
+      </div>
+
+      <!-- RATING SCREEN -->
+      <div class="screen" id="ratingScreen">
+        <div class="card">
+          <div class="card-header">
+            <div class="avatar">⭐</div>
+            <div class="meta">
+              <h3>Rate Your Experience</h3>
+              <p>Help us improve our service</p>
+            </div>
+          </div>
+
+          <div class="alert info">
+            <strong>Service:</strong> <span id="ratedServiceType">—</span><br>
+            <strong>Status:</strong> Completed Successfully
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">⭐ Service Rating</label>
+            <div class="rating-stars" id="ratingStars">
+              <button onclick="setRating(1)">⭐</button>
+              <button onclick="setRating(2)">⭐</button>
+              <button onclick="setRating(3)">⭐</button>
+              <button onclick="setRating(4)">⭐</button>
+              <button onclick="setRating(5)">⭐</button>
+            </div>
+            <div class="small-text" style="text-align: center;">Tap stars to rate</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📝 Your Feedback</label>
+            <textarea id="feedbackText" class="form-textarea" placeholder="Share your experience... (optional)"></textarea>
+            <div class="tamil-text">Ungaloda experience share pannunga, community-ku help aagum</div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn success" onclick="submitRating()">
+              <span>📤</span> Submit Rating
+            </button>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <button class="btn secondary full-width" onclick="skipRating()">
+            <span>⏭️</span> Skip for Now
+          </button>
+        </div>
+      </div>
+
+      <!-- PROFILE SCREEN -->
+      <div class="screen" id="profileScreen">
+        <div class="card">
+          <div class="card-header">
+            <div class="avatar" id="profileAvatar">👤</div>
+            <div class="meta">
+              <h3 id="profileName">—</h3>
+              <p id="profilePhone">—</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="small-text">
+              <strong>📞 Phone:</strong> <span id="profilePhoneDisplay">—</span><br>
+              <strong>🚗 Vehicle:</strong> <span id="profileVehicle">—</span><br>
+              <strong>📅 Member Since:</strong> <span id="memberSince">Today</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">📊 Usage Statistics</h3>
+          <div id="statsGrid" class="small-text">
+            <strong>Total Requests:</strong> <span id="totalRequests">0</span><br>
+            <strong>Completed Services:</strong> <span id="completedServices">0</span><br>
+            <strong>Average Rating Given:</strong> <span id="avgRating">—</span><br>
+            <strong>Money Saved:</strong> <span id="moneySaved">₹0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">📋 Service History</h3>
+          <div id="pastRequests">
+            <div class="small-text" style="text-align: center; padding: 20px; color: var(--text-muted);">
+              No service history yet<br>
+              Request your first service to see history here
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">⚙️ Settings & Actions</h3>
+          <div class="btn-group">
+            <button class="btn secondary" onclick="editProfile()">
+              <span>✏️</span> Edit Profile
+            </button>
+            <button class="btn secondary" onclick="exportData()">
+              <span>📊</span> Export Data
+            </button>
+          </div>
+          
+          <div style="height: 12px;"></div>
+          
+          <button class="btn danger full-width" onclick="logout()">
+            <span>🚪</span> Logout
+          </button>
+        </div>
+      </div>
+
+      <div style="height: 20px;"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="sosModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">🚨 Emergency SOS</div>
+          <button class="modal-close" onclick="closeModal('sosModal')">&times;</button>
+        </div>
+        
+        <div class="emergency-banner">
+          ⚠️ EMERGENCY MODE ACTIVATED ⚠️
+        </div>
+        
+        <div class="alert danger">
+          <strong>Emergency Protocol Initiated:</strong><br>
+          • Local emergency services alerted<br>
+          • Your emergency contact notified<br>
+          • Nearest mechanics dispatched<br>
+          • Location shared with authorities
+        </div>
+        
+        <div class="tamil-text">Emergency-la irukkingga, help varum. Safe-aa irungga.</div>
+        
+        <div class="btn-group">
+          <button class="btn danger" onclick="callEmergency()">
+            <span>📞</span> Call 108
+          </button>
+          <button class="btn" onclick="closeModal('sosModal')">
+            <span>✅</span> I'm Safe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="voiceModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">🎤 Voice Search</div>
+          <button class="modal-close" onclick="closeModal('voiceModal')">&times;</button>
+        </div>
+        
+        <div class="alert info">
+          <strong>🎙️ Speak Now:</strong> Describe your problem in Tamil or English
+        </div>
+        
+        <div style="text-align: center; padding: 20px;">
+          <div id="voiceIndicator" style="font-size: 48px; color: var(--accent);">🎤</div>
+          <div class="small-text">Listening... Speak clearly</div>
+        </div>
+        
+        <div class="tamil-text">
+          Examples: "Puncture aagiduchu", "Battery down", "Towing venum"
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn" onclick="simulateVoice()">
+            <span>🎯</span> Simulate Voice
+          </button>
+          <button class="btn secondary" onclick="closeModal('voiceModal')">
+            <span>❌</span> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">🔄 Confirm Request</div>
+          <button class="modal-close" onclick="closeModal('confirmModal')">&times;</button>
+        </div>
+        
+        <div id="confirmDetails">
+          <!-- Dynamic content -->
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn primary" onclick="finalizeRequest()">
+            <span>✅</span> Confirm & Send
+          </button>
+          <button class="btn secondary" onclick="closeModal('confirmModal')">
+            <span>❌</span> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING SOS BUTTON -->
+    <button class="sos" title="Emergency SOS" onclick="openModal('sosModal')">
+      🆘
+    </button>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="navigate('homeScreen')">
+        <div class="nav-icon">🏠</div>
+        <div>Home</div>
+      </div>
+      <div class="nav-item" onclick="navigate('trackingScreen')">
+        <div class="nav-icon">📍</div>
+        <div>Track</div>
+      </div>
+      <div class="nav-item" onclick="navigate('profileScreen')">
+        <div class="nav-icon">👤</div>
+        <div>Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION CONTAINER -->
+  <div id="notificationContainer"></div>
+
+<script>
+/* -------------------------
+   Enhanced State Management
+   ------------------------- */
+let appState = {
+  isAuthenticated: false,
+  currentUser: null,
+  currentRequest: null,
+  currentRating: 0,
+  requestHistory: [],
+  appVersion: '2.0.0',
+  lastActivity: null
+};
+
+/* -------------------------
+   Initialization
+   ------------------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  loadAppState();
+  updateUI();
+  initializeApp();
+});
+
+function initializeApp() {
+  // Load saved data
+  loadAppState();
+  
+  // Set up event listeners
+  setupEventListeners();
+  
+  // Update UI
+  updateUI();
+  
+  // Show welcome message
+  setTimeout(() => {
+    showNotification('🔧 Welcome to MechConnect!', 'Your roadside assistance is just a tap away', 'success');
+  }, 1000);
+}
+
+function setupEventListeners() {
+  // Search input auto-suggestions
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', handleSearchInput);
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleSearchSubmit();
+      }
+    });
+  }
+  
+  // Service type change
+  const serviceSelect = document.getElementById('requestService');
+  if (serviceSelect) {
+    serviceSelect.addEventListener('change', updateServiceDescription);
+  }
+}
+
+/* -------------------------
+   Navigation & UI Management
+   ------------------------- */
+function showScreen(screenId) {
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.remove('active');
+  });
+  
+  // Show target screen
+  const targetScreen = document.getElementById(screenId);
+  if (targetScreen) {
+    targetScreen.classList.add('active');
+    updateNavigation(screenId);
+    
+    // Screen-specific initialization
+    switch(screenId) {
+      case 'homeScreen':
+        updateLocationDisplay();
+        break;
+      case 'trackingScreen':
+        updateTrackingDisplay();
+        break;
+      case 'profileScreen':
+        updateProfileDisplay();
+        renderServiceHistory();
+        break;
+    }
+  }
+}
+
+function navigate(screenId) {
+  showScreen(screenId);
+  appState.lastActivity = new Date().toISOString();
+  saveAppState();
+}
+
+function updateNavigation(activeScreenId) {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  
+  const navMapping = {
+    'homeScreen': 0,
+    'trackingScreen': 1,
+    'profileScreen': 2
+  };
+  
+  const navIndex = navMapping[activeScreenId];
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navItems[navIndex]) {
+    navItems[navIndex].classList.add('active');
+  }
+}
+
+/* -------------------------
+   Authentication System
+   ------------------------- */
+function authenticate() {
+  const phoneInput = document.getElementById('authPhone');
+  const phone = phoneInput.value.trim();
+  
+  if (!validatePhone(phone)) {
+    showNotification('❌ Invalid Phone', 'Please enter a valid 10-digit phone number', 'danger');
+    return;
+  }
+  
+  // Simulate authentication
+  appState.isAuthenticated = true;
+  appState.currentUser = {
+    phone: phone,
+    name: 'Demo User',
+    vehicle: 'Car',
+    joinDate: new Date().toISOString(),
+    verified: true
+  };
+  
+  saveAppState();
+  updateUI();
+  
+  showNotification('✅ Login Successful', `Welcome back, ${appState.currentUser.name}!`, 'success');
+  showScreen('homeScreen');
+}
+
+function submitDriverVerification() {
+  const name = document.getElementById('driverName').value.trim();
+  const phone = document.getElementById('driverPhone').value.trim();
+  const vehicle = document.getElementById('vehicleType').value;
+  const emergency = document.getElementById('emergencyContact').value.trim();
+  
+  if (!name || !phone || !validatePhone(phone)) {
+    showNotification('❌ Incomplete Form', 'Please fill all required fields correctly', 'warning');
+    return;
+  }
+  
+  appState.currentUser = {
+    name: name,
+    phone: phone,
+    vehicle: vehicle,
+    emergencyContact: emergency,
+    joinDate: new Date().toISOString(),
+    verified: false
+  };
+  
+  appState.isAuthenticated = true;
+  saveAppState();
+  updateUI();
+  
+  showNotification('📋 Verification Submitted', 'You can start requesting services. Verification pending.', 'info');
+  showScreen('homeScreen');
+}
+
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    appState.isAuthenticated = false;
+    appState.currentUser = null;
+    appState.currentRequest = null;
+    
+    saveAppState();
+    updateUI();
+    
+    showNotification('👋 Logged Out', 'Thanks for using MechConnect!', 'info');
+    showScreen('authScreen');
+  }
+}
+
+/* -------------------------
+   Service Request System
+   ------------------------- */
+function confirmRequest() {
+  if (!appState.isAuthenticated) {
+    showNotification('🔒 Login Required', 'Please login first to request service', 'warning');
+    showScreen('authScreen');
+    return;
+  }
+  
+  const service = document.getElementById('requestService').value;
+  const description = document.getElementById('requestDesc').value.trim() || 'No description provided';
+  
+  if (!service) {
+    showNotification('❌ Service Required', 'Please select a service type', 'warning');
+    return;
+  }
+  
+  // Show confirmation modal
+  const confirmDetails = document.getElementById('confirmDetails');
+  confirmDetails.innerHTML = `
+    <div class="alert info">
+      <strong>Service:</strong> ${service}<br>
+      <strong>Location:</strong> Madurai, Tamil Nadu<br>
+      <strong>Description:</strong> ${description}<br>
+      <strong>Phone:</strong> ${appState.currentUser.phone}
+    </div>
+    <div class="tamil-text">Confirm pannitu request send pannungga</div>
+  `;
+  
+  openModal('confirmModal');
+}
+
+function finalizeRequest() {
+  const service = document.getElementById('requestService').value;
+  const description = document.getElementById('requestDesc').value.trim();
+  
+  appState.currentRequest = {
+    id: 'REQ' + Date.now(),
+    service: service,
+    description: description,
+    phone: appState.currentUser.phone,
+    location: 'Madurai, Tamil Nadu',
+    status: 'searching',
+    createdAt: new Date().toISOString(),
+    estimatedCost: getEstimatedCost(service)
+  };
+  
+  saveAppState();
+  closeModal('confirmModal');
+  
+  showNotification('🚨 Request Sent', 'Searching for nearby mechanics...', 'info');
+  showScreen('trackingScreen');
+  
+  simulateServiceFlow();
+}
+
+function simulateServiceFlow() {
+  updateTrackingStatus('searching', '🔍 Searching for Help', 'Finding certified mechanics near you...', 10);
+  
+  setTimeout(() => {
+    updateTrackingStatus('assigned', '✅ Mechanic Found', 'Rajesh (4.8⭐) accepted your request', 25);
+    showNotification('✅ Mechanic Assigned', 'Rajesh is on the way!', 'success');
+  }, 2000);
+  
+  setTimeout(() => {
+    updateTrackingStatus('en-route', '🚗 On the Way', 'ETA: 8-12 minutes • Distance: 2.3 km', 50);
+  }, 5000);
+  
+  setTimeout(() => {
+    updateTrackingStatus('arrived', '📍 Arrived', 'Mechanic has reached your location', 70);
+  }, 10000);
+  
+  setTimeout(() => {
+    updateTrackingStatus('working', '🔧 Work in Progress', 'Service started • Please wait...', 85);
+  }, 12000);
+  
+  setTimeout(() => {
+    completeService();
+  }, 18000);
+}
+
+function completeService() {
+  updateTrackingStatus('completed', '✅ Service Completed', 'Please verify with OTP to finish', 100);
+  
+  // Generate and store OTP
+  const otp = Math.floor(1000 + Math.random() * 9000).toString();
+  localStorage.setItem('currentOTP', otp);
+  
+  // Show OTP section
+  document.getElementById('otpSection').style.display = 'block';
+  
+  // Show OTP in demo
+  showNotification('🔐 Demo OTP', `Use this OTP to verify: ${otp}`, 'info', 8000);
+  console.log('Demo OTP:', otp);
+}
+
+function updateTrackingStatus(status, title, subtitle, progress) {
+  appState.currentRequest.status = status;
+  
+  const statusCard = document.getElementById('jobStatus');
+  statusCard.className = `status-card ${status}`;
+  statusCard.innerHTML = `
+    <div class="status-title">${title}</div>
+    <div class="status-subtitle">${subtitle}</div>
+  `;
+  
+  // Update progress
+  const progressSection = document.getElementById('progressSection');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  
+  if (status !== 'searching') {
+    progressSection.style.display = 'block';
+    progressBar.style.width = `${progress}%`;
+    progressText.textContent = `${progress}% Complete`;
+  }
+  
+  saveAppState();
+}
+
+function verifyOTP() {
+  const enteredOTP = document.getElementById('otpInput').value;
+  const correctOTP = localStorage.getItem('currentOTP');
+  
+  if (!enteredOTP || enteredOTP.length !== 4) {
+    showNotification('❌ Invalid OTP', 'Please enter a 4-digit OTP', 'warning');
+    return;
+  }
+  
+  if (enteredOTP === correctOTP) {
+    // Service completed successfully
+    appState.currentRequest.status = 'verified';
+    appState.currentRequest.completedAt = new Date().toISOString();
+    appState.currentRequest.otpVerified = true;
+    
+    // Add to history
+    appState.requestHistory.unshift({...appState.currentRequest});
+    
+    // Clear current request
+    localStorage.removeItem('currentOTP');
+    document.getElementById('otpInput').value = '';
+    
+    saveAppState();
+    
+    showNotification('🎉 Service Verified', 'Request completed successfully!', 'success');
+    
+    // Prepare rating screen
+    document.getElementById('ratedServiceType').textContent = appState.currentRequest.service;
+    showScreen('ratingScreen');
+  } else {
+    showNotification('❌ Wrong OTP', 'Please check the OTP and try again', 'danger');
+  }
+}
+
+function cancelRequest() {
+  if (!appState.currentRequest) return;
+  
+  if (confirm('Are you sure you want to cancel this request?')) {
+    appState.currentRequest.status = 'cancelled';
+    appState.currentRequest.cancelledAt = new Date().toISOString();
+    
+    // Add to history
+    appState.requestHistory.unshift({...appState.currentRequest});
+    appState.currentRequest = null;
+    
+    saveAppState();
+    
+    showNotification('❌ Request Cancelled', 'You can create a new request anytime', 'info');
+    
+    // Reset tracking screen
+    document.getElementById('jobStatus').className = 'status-card searching';
+    document.getElementById('jobStatus').innerHTML = `
+      <div class="status-title">🏠 Ready to Help</div>
+      <div class="status-subtitle">Create a new request from Home screen</div>
+    `;
+    document.getElementById('otpSection').style.display = 'none';
+    document.getElementById('progressSection').style.display = 'none';
+  }
+}
+
+/* -------------------------
+   Rating System
+   ------------------------- */
+function setRating(stars) {
+  appState.currentRating = stars;
+  
+  const ratingButtons = document.querySelectorAll('#ratingStars button');
+  ratingButtons.forEach((button, index) => {
+    if (index < stars) {
+      button.classList.add('active');
+    } else {
+      button.classList.remove('active');
+    }
+  });
+}
+
+function submitRating() {
+  if (appState.currentRating === 0) {
+    showNotification('⭐ Rating Required', 'Please select a star rating', 'warning');
+    return;
+  }
+  
+  const feedback = document.getElementById('feedbackText').value.trim();
+  
+  // Update the last request in history with rating
+  if (appState.requestHistory.length > 0) {
+    appState.requestHistory[0].rating = appState.currentRating;
+    appState.requestHistory[0].feedback = feedback;
+    appState.requestHistory[0].ratedAt = new Date().toISOString();
+  }
+  
+  // Reset rating state
+  appState.currentRating = 0;
+  document.getElementById('feedbackText').value = '';
+  document.querySelectorAll('#ratingStars button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  saveAppState();
+  
+  showNotification('🙏 Thank You!', 'Your feedback helps improve our service', 'success');
+  showScreen('homeScreen');
+}
+
+function skipRating() {
+  showNotification('⏭️ Rating Skipped', 'You can rate later from your profile', 'info');
+  showScreen('homeScreen');
+}
+
+/* -------------------------
+   Voice & Search Features
+   ------------------------- */
+function startVoiceSearch() {
+  openModal('voiceModal');
+  
+  // Simulate voice listening animation
+  const indicator = document.getElementById('voiceIndicator');
+  let animationInterval = setInterval(() => {
+    indicator.style.transform = indicator.style.transform === 'scale(1.2)' ? 'scale(1)' : 'scale(1.2)';
+  }, 500);
+  
+  // Auto-close after 5 seconds
+  setTimeout(() => {
+    clearInterval(animationInterval);
+    indicator.style.transform = 'scale(1)';
+  }, 5000);
+}
+
+function simulateVoice() {
+  const voiceInputs = [
+    "Front tire puncture aagiduchu, help venum",
+    "Battery down, jump start pannunga",
+    "Car start aagala, towing service venum",
+    "Engine problem, mechanic anuppunga",
+    "Petrol illa, fuel delivery pannunga"
+  ];
+  
+  const randomInput = voiceInputs[Math.floor(Math.random() * voiceInputs.length)];
+  document.getElementById('searchInput').value = randomInput;
+  
+  closeModal('voiceModal');
+  showNotification('🎤 Voice Recognized', 'Search populated with voice input', 'success');
+}
+
+function handleSearchInput(event) {
+  const query = event.target.value.toLowerCase();
+  
+  // Auto-suggest service type based on search
+  const serviceSelect = document.getElementById('requestService');
+  if (serviceSelect) {
+    if (query.includes('puncture') || query.includes('tire')) {
+      serviceSelect.value = 'Puncture Repair';
+    } else if (query.includes('battery') || query.includes('jump')) {
+      serviceSelect.value = 'Battery Jump Start';
+    } else if (query.includes('towing') || query.includes('tow')) {
+      serviceSelect.value = 'Towing Service';
+    } else if (query.includes('fuel') || query.includes('petrol') || query.includes('diesel')) {
+      serviceSelect.value = 'Fuel Emergency';
+    }
+    
+    updateServiceDescription();
+  }
+}
+
+function handleSearchSubmit() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (query) {
+    document.getElementById('requestDesc').value = query;
+    showNotification('🔍 Search Applied', 'Details added to request description', 'info');
+  }
+}
+
+/* -------------------------
+   Profile & Data Management
+   ------------------------- */
+function updateProfileDisplay() {
+  if (!appState.currentUser) return;
+  
+  const user = appState.currentUser;
+  
+  // Update profile display
+  document.getElementById('profileName').textContent = user.name || 'Unknown User';
+  document.getElementById('profilePhone').textContent = user.phone || 'No phone';
+  document.getElementById('profilePhoneDisplay').textContent = user.phone || 'No phone';
+  document.getElementById('profileVehicle').textContent = user.vehicle || 'Not specified';
+  document.getElementById('memberSince').textContent = formatDate(user.joinDate) || 'Today';
+  
+  // Update avatar with first letter
+  const avatar = document.getElementById('profileAvatar');
+  if (avatar && user.name) {
+    avatar.textContent = user.name.charAt(0).toUpperCase();
+  }
+  
+  // Update statistics
+  const totalRequests = appState.requestHistory.length;
+  const completedServices = appState.requestHistory.filter(r => r.status === 'verified').length;
+  const ratingsGiven = appState.requestHistory.filter(r => r.rating).map(r => r.rating);
+  const avgRating = ratingsGiven.length > 0 ? (ratingsGiven.reduce((a, b) => a + b) / ratingsGiven.length).toFixed(1) : '—';
+  const totalSaved = completedServices * 150; // Estimated savings
+  
+  document.getElementById('totalRequests').textContent = totalRequests;
+  document.getElementById('completedServices').textContent = completedServices;
+  document.getElementById('avgRating').textContent = avgRating === '—' ? '—' : `${avgRating}⭐`;
+  document.getElementById('moneySaved').textContent = `₹${totalSaved}`;
+}
+
+function renderServiceHistory() {
+  const container = document.getElementById('pastRequests');
+  
+  if (appState.requestHistory.length === 0) {
+    container.innerHTML = `
+      <div class="small-text" style="text-align: center; padding: 20px; color: var(--text-muted);">
+        No service history yet<br>
+        Request your first service to see history here
+      </div>
+    `;
+    return;
+  }
+  
+  const historyHTML = appState.requestHistory.map(request => `
+    <div class="history-item">
+      <div class="history-header">
+        <span class="service-badge">${request.service}</span>
+        <span class="small-text">${formatDate(request.createdAt)}</span>
+      </div>
+      <div class="small-text">
+        <strong>Status:</strong> ${getStatusText(request.status)}<br>
+        ${request.rating ? `<strong>Rating:</strong> ${'⭐'.repeat(request.rating)}<br>` : ''}
+        ${request.feedback ? `<strong>Feedback:</strong> ${request.feedback}<br>` : ''}
+        <strong>Cost:</strong> ₹${request.estimatedCost || 'Free Demo'}
+      </div>
+    </div>
+  `).join('');
+  
+  container.innerHTML = historyHTML;
+}
+
+function editProfile() {
+  showNotification('🚧 Feature Coming', 'Profile editing will be available in the full version', 'info');
+}
+
+function exportData() {
+  const data = {
+    user: appState.currentUser,
+    history: appState.requestHistory,
+    exportDate: new Date().toISOString()
+  };
+  
+  const dataStr = JSON.stringify(data, null, 2);
+  const dataBlob = new Blob([dataStr], {type: 'application/json'});
+  const url = URL.createObjectURL(dataBlob);
+  
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `mechconnect_data_${new Date().toISOString().split('T')[0]}.json`;
+  link.click();
+  
+  URL.revokeObjectURL(url);
+  showNotification('📊 Data Exported', 'Your data has been downloaded', 'success');
+}
+
+/* -------------------------
+   Emergency & SOS Features
+   ------------------------- */
+function callEmergency() {
+  showNotification('📞 Emergency Call', 'In production, this would dial emergency services', 'info');
+  
+  // In production, this would:
+  // - Automatically call local emergency number (108 in India)
+  // - Send location to emergency contacts
+  // - Alert nearby mechanics with high priority
+  // - Log emergency event
+  
+  closeModal('sosModal');
+}
+
+/* -------------------------
+   Utility Functions
+   ------------------------- */
+function updateUI() {
+  // Update contact phone field
+  const contactPhone = document.getElementById('contactPhone');
+  if (contactPhone && appState.currentUser) {
+    contactPhone.value = appState.currentUser.phone;
+  }
+  
+  // Update all profile displays
+  updateProfileDisplay();
+  updateLocationDisplay();
+  updateTrackingDisplay();
+}
+
+function updateLocationDisplay() {
+  // In production, this would use actual GPS
+  // For demo, we're using Madurai, Tamil Nadu
+}
+
+function updateTrackingDisplay() {
+  if (!appState.currentRequest) {
+    document.getElementById('jobStatus').className = 'status-card searching';
+    document.getElementById('jobStatus').innerHTML = `
+      <div class="status-title">🏠 Ready to Help</div>
+      <div class="status-subtitle">Tap "Request Help" on Home to start your service request</div>
+    `;
+    document.getElementById('otpSection').style.display = 'none';
+    document.getElementById('progressSection').style.display = 'none';
+    return;
+  }
+  
+  const request = appState.currentRequest;
+  const statusTexts = {
+    'searching': ['🔍 Searching for Help', 'Finding certified mechanics near you...'],
+    'assigned': ['✅ Mechanic Assigned', 'Your mechanic is preparing to come'],
+    'en-route': ['🚗 On the Way', 'ETA: 8-12 minutes'],
+    'arrived': ['📍 Arrived', 'Mechanic has reached your location'],
+    'working': ['🔧 Work in Progress', 'Service is being performed'],
+    'completed': ['✅ Service Completed', 'Please verify with OTP to finish'],
+    'verified': ['🎉 All Done', 'Service completed successfully'],
+    'cancelled': ['❌ Cancelled', 'Request was cancelled']
+  };
+  
+  const [title, subtitle] = statusTexts[request.status] || ['❓ Unknown', 'Status update pending'];
+  
+  document.getElementById('jobStatus').className = `status-card ${request.status}`;
+  document.getElementById('jobStatus').innerHTML = `
+    <div class="status-title">${title}</div>
+    <div class="status-subtitle">${subtitle}</div>
+  `;
+  
+  // Show OTP section for completed status
+  if (request.status === 'completed') {
+    document.getElementById('otpSection').style.display = 'block';
+  } else {
+    document.getElementById('otpSection').style.display = 'none';
+  }
+}
+
+function updateServiceDescription() {
+  const service = document.getElementById('requestService').value;
+  const descriptions = {
+    'Puncture Repair': 'Tire puncture repair and inflation service',
+    'Battery Jump Start': 'Dead battery jump start assistance',
+    'Towing Service': 'Vehicle towing to nearest garage',
+    'Engine Trouble': 'Basic engine diagnosis and repair',
+    'Fuel Emergency': 'Emergency fuel delivery service',
+    'Key Lockout': 'Vehicle lockout assistance',
+    'General Repair': 'General vehicle repair services'
+  };
+  
+  const description = descriptions[service] || '';
+  if (description) {
+    document.getElementById('requestDesc').placeholder = `${description}. Describe your specific issue...`;
+  }
+}
+
+function validatePhone(phone) {
+  const phoneRegex = /^[\+]?[1-9][\d]{9,11}$/;
+  return phoneRegex.test(phone.replace(/\s/g, ''));
+}
+
+function formatDate(dateString) {
+  if (!dateString) return '';
+  
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return `${diffDays} days ago`;
+  
+  return date.toLocaleDateString('en-IN');
+}
+
+function getStatusText(status) {
+  const statusTexts = {
+    'searching': '🔍 Searching',
+    'assigned': '✅ Assigned',
+    'en-route': '🚗 En Route',
+    'arrived': '📍 Arrived',
+    'working': '🔧 In Progress',
+    'completed': '✅ Completed',
+    'verified': '🎉 Verified',
+    'cancelled': '❌ Cancelled'
+  };
+  
+  return statusTexts[status] || status;
+}
+
+function getEstimatedCost(service) {
+  const costs = {
+    'Puncture Repair': 150,
+    'Battery Jump Start': 200,
+    'Towing Service': 800,
+    'Engine Trouble': 500,
+    'Fuel Emergency': 300,
+    'Key Lockout': 250,
+    'General Repair': 400
+  };
+  
+  return costs[service] || 300;
+}
+
+/* -------------------------
+   Modal Management
+   ------------------------- */
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+}
+
+/* -------------------------
+   Notification System
+   ------------------------- */
+function showNotification(title, message, type = 'info', duration = 4000) {
+  const container = document.getElementById('notificationContainer') || createNotificationContainer();
+  
+  const notification = document.createElement('div');
+  notification.className = `floating-notification show alert ${type}`;
+  notification.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <strong>${title}</strong><br>
+        <span class="small-text">${message}</span>
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; font-size: 18px; cursor: pointer; margin-left: 10px;">&times;</button>
+    </div>
+  `;
+  
+  container.appendChild(notification);
+  
+  // Auto-remove after duration
+  setTimeout(() => {
+    if (notification.parentNode) {
+      notification.classList.remove('show');
+      setTimeout(() => notification.remove(), 500);
+    }
+  }, duration);
+}
+
+function createNotificationContainer() {
+  const container = document.createElement('div');
+  container.id = 'notificationContainer';
+  container.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 4000;
+    max-width: 350px;
+  `;
+  document.body.appendChild(container);
+  return container;
+}
+
+/* -------------------------
+   Data Persistence
+   ------------------------- */
+function saveAppState() {
+  try {
+    localStorage.setItem('mechconnect_state', JSON.stringify(appState));
+  } catch (error) {
+    console.error('Failed to save app state:', error);
+  }
+}
+
+function loadAppState() {
+  try {
+    const saved = localStorage.getItem('mechconnect_state');
+    if (saved) {
+      const parsedState = JSON.parse(saved);
+      appState = { ...appState, ...parsedState };
+    }
+  } catch (error) {
+    console.error('Failed to load app state:', error);
+    // Reset to default state if corrupted
+    appState = {
+      isAuthenticated: false,
+      currentUser: null,
+      currentRequest: null,
+      currentRating: 0,
+      requestHistory: [],
+      appVersion: '2.0.0',
+      lastActivity: null
+    };
+  }
+}
+
+/* -------------------------
+   Demo Functions
+   ------------------------- */
+window.demoFunctions = {
+  quickLogin: () => {
+    document.getElementById('authPhone').value = '+919876543210';
+    authenticate();
+  },
+  
+  clearHistory: () => {
+    if (confirm('Clear all service history? This cannot be undone.')) {
+      appState.requestHistory = [];
+      saveAppState();
+      renderServiceHistory();
+      showNotification('🗑️ History Cleared', 'All service history has been removed', 'info');
+    }
+  },
+  
+  simulateRequest: () => {
+    if (!appState.isAuthenticated) {
+      showNotification('🔒 Login Required', 'Please login first', 'warning');
+      return;
+    }
+    
+    document.getElementById('requestService').value = 'Puncture Repair';
+    document.getElementById('requestDesc').value = 'Front left tire puncture on highway';
+    confirmRequest();
+  },
+  
+  addSampleHistory: () => {
+    const sampleRequests = [
+      {
+        id: 'REQ' + (Date.now() - 86400000),
+        service: 'Battery Jump Start',
+        description: 'Car battery died in parking lot',
+        status: 'verified',
+        rating: 5,
+        feedback: 'Excellent service, very quick!',
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+        completedAt: new Date(Date.now() - 86400000 + 1800000).toISOString(),
+        estimatedCost: 200
+      },
+      {
+        id: 'REQ' + (Date.now() - 172800000),
+        service: 'Puncture Repair',
+        description: 'Tire puncture on highway',
+        status: 'verified',
+        rating: 4,
+        feedback: 'Good service, reasonable price',
+        createdAt: new Date(Date.now() - 172800000).toISOString(),
+        completedAt: new Date(Date.now() - 172800000 + 2400000).toISOString(),
+        estimatedCost: 150
+      }
+    ];
+    
+    appState.requestHistory = [...sampleRequests, ...appState.requestHistory];
+    saveAppState();
+    renderServiceHistory();
+    updateProfileDisplay();
+    showNotification('📊 Sample Data Added', 'Sample service history has been added', 'success');
+  },
+  
+  resetApp: () => {
+    if (confirm('Reset entire app? This will clear all data.')) {
+      localStorage.clear();
+      location.reload();
+    }
+  }
+};
+
+/* -------------------------
+   Console Welcome Message
+   ------------------------- */
+console.log(`
+🔧 MechConnect Enhanced MVP v${appState.appVersion}
+================================================
+
+Available Demo Functions:
+- window.demoFunctions.quickLogin()
+- window.demoFunctions.clearHistory()
+- window.demoFunctions.simulateRequest()
+- window.demoFunctions.addSampleHistory()
+- window.demoFunctions.resetApp()
+
+Features Implemented:
+✅ User Authentication & Verification
+✅ Service Request Management
+✅ Real-time Status Tracking
+✅ OTP Verification System
+✅ Rating & Feedback System
+✅ Service History & Analytics
+✅ Voice Search (Simulated)
+✅ Emergency SOS System
+✅ Responsive Design
+✅ Local Data Persistence
+✅ Tamil Language Support
+✅ Notification System
+
+Ready for user testing!
+`);
+</script>
+</body>
+</html>
